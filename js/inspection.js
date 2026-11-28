@@ -1,15 +1,15 @@
 import {
   STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION,
   IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=20261128c';
-import { sb, uploadBlob } from './supabase-client.js?v=20261128c';
+} from './config.js?v=20261128d';
+import { sb, uploadBlob } from './supabase-client.js?v=20261128d';
 import {
   initLayout, getFloor, compareStores, escapeHtml, paginate, renderPagination,
   toast, setBusy, monthRange, monthKey, uuid, formatBytes, openLightbox,
-} from './utils.js?v=20261128c';
-import { compressImage } from './image-compress.js?v=20261128c';
-import { SignaturePad } from './signature-pad.js?v=20261128c';
-import { initSplash } from './splash.js?v=20261128c';
+} from './utils.js?v=20261128d';
+import { compressImage } from './image-compress.js?v=20261128d';
+import { SignaturePad } from './signature-pad.js?v=20261128d';
+import { initSplash } from './splash.js?v=20261128d';
 
 initLayout('inspect', { minimal: true }); // หน้าพนักงาน: ไม่มีแถบเมนูด้านบน
 
@@ -91,7 +91,7 @@ function renderStores() {
     return;
   }
   if (!q) {
-    els.list.innerHTML = `<div class="search-hint">⌨️ พิมพ์รหัสร้าน (เช่น <b>B-516</b>) หรือชื่อร้าน เพื่อค้นหา
+    els.list.innerHTML = `<div class="search-hint">🔍 พิมพ์รหัส (เช่น <b>B-516</b>) หรือชื่อร้าน
       <span class="muted small">มีร้านทั้งหมด ${state.stores.length} ร้าน</span></div>`;
     els.pager.innerHTML = '';
     return;

@@ -398,6 +398,7 @@ textarea.input { resize: vertical; min-height: 84px; }
 .search-hint { grid-column: 1 / -1; display: block; text-align: center; font-size: .9rem;
   padding: 10px 12px; color: var(--muted); border: 1.5px dashed var(--border); border-radius: var(--radius-sm); background: #f8fafc; }
 .search-hint .small { display: block; margin-top: 2px; }
+.search-hint b { color: var(--primary); }
 
 /* ================= Splash (หน้าต้อนรับ) ================= */
 .splash { position: fixed; inset: 0; z-index: 500; overflow-y: auto; display: flex; justify-content: center;
@@ -426,7 +427,8 @@ textarea.input { resize: vertical; min-height: 84px; }
   font-size: clamp(2.8rem, 15vw, 4.4rem); font-weight: 700; line-height: 1; color: var(--primary); text-shadow: 0 6px 18px rgba(15,118,110,.18); }
 .splash-date { margin-top: 10px; color: #475569; font-size: 1.05rem; }
 .splash-progress { width: 100%; height: 12px; margin-top: 18px; border-radius: 999px; background: #e2f3f0; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.06); }
-.splash-bar { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #0f766e, #14b8a6 60%, #5eead4); transition: width .35s ease; }
+.splash-bar { height: 100%; width: 100%; border-radius: 999px; clip-path: inset(0 100% 0 0 round 999px);
+  background: linear-gradient(90deg, #0f766e 0%, #14b8a6 45%, #2dd4bf 75%, #38bdf8 100%); }
 .splash-status { margin-top: 8px; font-size: .85rem; color: var(--muted); min-height: 1.3em; }
 .splash.ready .splash-status { color: #15803d; font-weight: 600; }
 

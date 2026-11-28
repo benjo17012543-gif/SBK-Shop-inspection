@@ -1,10 +1,11 @@
 /**
  * หน้าต้อนรับก่อนเข้าหน้าบันทึกการตรวจ
  * - นาฬิกา + วันที่ภาษาไทย (อัปเดตทุกวินาที)
- * - แถบความคืบหน้า = การโหลดรายชื่อร้าน (ready: Promise<number จำนวนร้าน>)
+ * - แถบสีไล่ตามวินาที: เต็มหลอดเมื่อครบ 60 วินาที แล้วเริ่มใหม่ทุกนาที
+ * - ข้อความสถานะ = การโหลดรายชื่อร้าน (ready: Promise<number จำนวนร้าน>)
  * - กด "เข้าสู่ระบบ" แล้วซ่อน splash เข้าสู่ฟอร์ม
  */
-import { THAI_MONTHS } from './utils.js?v=20261128c';
+import { THAI_MONTHS } from './utils.js?v=20261128d';
 
 const DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 
@@ -27,28 +28,28 @@ export function initSplash(ready) {
   tick();
   const timer = setInterval(tick, 1000);
 
-  // ความคืบหน้าค่อยๆ เพิ่มจนถึง 90% ระหว่างรอ แล้วเต็ม 100% เมื่อโหลดเสร็จ
-  let pct = 8;
-  bar.style.width = `${pct}%`;
-  const creep = setInterval(() => {
-    pct = Math.min(90, pct + Math.max(1, (90 - pct) * 0.12));
-    bar.style.width = `${pct}%`;
-  }, 180);
+  // แถบสี: ไล่ตามวินาทีของนาทีปัจจุบัน (0 → 60 วินาที = เต็มหลอด แล้วเริ่มใหม่)
+  let raf = 0;
+  const sweep = () => {
+    const now = new Date();
+    const pct = ((now.getSeconds() + now.getMilliseconds() / 1000) / 60) * 100;
+    bar.style.clipPath = `inset(0 ${100 - pct}% 0 0 round 999px)`;
+    raf = requestAnimationFrame(sweep);
+  };
+  sweep();
+
   Promise.resolve(ready).then((count) => {
-    clearInterval(creep);
-    bar.style.width = '100%';
     el.classList.add('ready');
     status.textContent = typeof count === 'number' && count > 0
       ? `✓ พร้อมใช้งาน · ร้านค้า ${count} ร้าน`
       : '✓ พร้อมใช้งาน';
   }).catch(() => {
-    clearInterval(creep);
-    bar.style.width = '100%';
     status.textContent = '⚠️ โหลดข้อมูลไม่สำเร็จ ลองเข้าสู่ระบบแล้วรีเฟรชอีกครั้ง';
   });
 
   btn.addEventListener('click', () => {
     clearInterval(timer);
+    cancelAnimationFrame(raf);
     el.classList.add('leaving');
     document.body.classList.remove('no-scroll');
     setTimeout(() => {
