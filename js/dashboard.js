@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261128d';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261128d';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261129a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261129a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
   openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=20261128d';
+} from './utils.js?v=20261129a';
 
 initLayout('dashboard');
 
@@ -83,7 +83,7 @@ const state = {
   range: null,
   stores: [],
   cur: null, prev: null,   // ผลสรุปช่วงปัจจุบัน / ช่วงก่อนหน้า
-  tab: 'done', floor: 'ALL', search: '', page: 1, dir: 'asc',
+  tab: 'done', floor: 'ALL', search: '', page: 1, dir: 'asc', rankCat: 'หนู',
   admin: false, loaded: false,
   charts: {},
 };
@@ -287,6 +287,7 @@ function renderAll() {
   $('tabPendingCount').textContent = total - done;
   $('compareLabel').textContent = state.range ? `ช่วงนี้: ${state.range.label.replace(/^(วันที่|สัปดาห์|ช่วง) /, '')} · ช่วงก่อน: ${state.range.prevLabel}` : '';
   renderCharts(cur, prev);
+  renderRanking(cur);
   renderList();
 }
 
@@ -448,6 +449,62 @@ function renderCharts(cur, prev) {
       },
     },
   });
+}
+
+
+/* ================= อันดับร้านที่พบปัญหา ================= */
+const RANK_CATS = ['หนู', 'แมลงสาบ', 'หนู-แมลงสาบ'];
+const RANK_LIMIT = 10;
+
+/** สถิติรายร้านของประเภทปัญหา (นับแบบตรงตัว: หนู / แมลงสาบ / หนู-แมลงสาบ) */
+function rankingFor(cur, cat) {
+  const rows = cur.done.map((s) => {
+    const list = cur.byStore.get(s.id) || [];
+    const hits = list.filter((i) => i.problem === cat);
+    return { store: s, count: hits.length, total: list.length, last: hits[0]?.created_at };
+  });
+  const found = rows.filter((r) => r.count > 0);
+  const byMost = (a, b) => b.count - a.count || (b.count / b.total) - (a.count / a.total)
+    || compareStores(a.store, b.store);
+  const most = [...found].sort(byMost);
+  const least = [...found].sort((a, b) => -byMost(a, b));
+  return { most, least, found: found.length, clean: rows.length - found.length, times: found.reduce((a, r) => a + r.count, 0) };
+}
+
+function renderRanking(cur) {
+  const tabs = $('rankTabs');
+  tabs.innerHTML = RANK_CATS.map((c) => {
+    const n = rankingFor(cur, c).found;
+    return `<button type="button" role="tab" class="seg-tab ${c === state.rankCat ? 'active' : ''}" data-cat="${c}"
+      aria-selected="${c === state.rankCat}"><span class="rank-dot" style="background:${PROBLEM_COLORS[c]}"></span>${c} <span class="count">${n}</span></button>`;
+  }).join('');
+  tabs.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => {
+    state.rankCat = b.dataset.cat; renderRanking(state.cur || empty());
+  }));
+
+  const cat = state.rankCat;
+  const r = rankingFor(cur, cat);
+  const max = Math.max(1, ...r.most.map((x) => x.count));
+  const item = (x, i) => `<li>
+    <button type="button" class="rank-item" data-store="${x.store.id}">
+      <span class="rank-no ${i < 3 ? `top${i + 1}` : ''}">${i + 1}</span>
+      <span class="rank-main">
+        <span class="rank-name"><span class="store-code">${escapeHtml(x.store.store_code)}</span> ${escapeHtml(x.store.store_name)}</span>
+        <span class="rank-bar"><span style="width:${(x.count / max) * 100}%;background:${PROBLEM_COLORS[cat]}"></span></span>
+      </span>
+      <span class="rank-val"><b>${x.count}</b> ครั้ง<small>จากตรวจ ${x.total} · ชั้น ${getFloor(x.store.store_code)}</small></span>
+    </button></li>`;
+  const emptyLi = `<li class="empty">ไม่พบ "${cat}" ในช่วงนี้</li>`;
+  $('rankMost').innerHTML = r.most.length ? r.most.slice(0, RANK_LIMIT).map(item).join('') : emptyLi;
+  $('rankLeast').innerHTML = r.least.length ? r.least.slice(0, RANK_LIMIT).map(item).join('') : emptyLi;
+  $('rankNote').textContent = state.loaded
+    ? `พบ "${cat}" ทั้งหมด ${r.times} ครั้ง ใน ${r.found} ร้าน · ร้านที่ตรวจแล้วแต่ไม่พบ "${cat}" ${r.clean} ร้าน`
+      + (r.found <= RANK_LIMIT && r.found > 1 ? ' · (ร้านที่พบมีไม่เกิน 10 ร้าน สองรายการจึงเป็นร้านชุดเดียวกันเรียงกลับด้าน)' : '')
+    : '';
+  document.querySelectorAll('#rankMost [data-store], #rankLeast [data-store]').forEach((b) => b.addEventListener('click', () => {
+    const s = state.stores.find((x) => x.id === b.dataset.store);
+    showStoreDetail(`${s.store_code} · ${s.store_name} — พบ "${cat}"`, [s], (i) => i.problem === cat);
+  }));
 }
 
 /* ================= รายชื่อร้าน ================= */
@@ -625,12 +682,17 @@ function reportData() {
     const pi = PROBLEM_OPTIONS.indexOf(i.problem);
     if (bi !== undefined && pi >= 0) { trend[bi][pi + 1]++; trend[bi][PROBLEM_OPTIONS.length + 1]++; }
   });
-  return { summary, pest, compare, floors, inspections, pending, trend, pct };
+  const ranking = RANK_CATS.flatMap((c) => {
+    const r = rankingFor(cur, c);
+    return r.most.map((x, i) => [c, i + 1, getFloor(x.store.store_code), x.store.store_code, x.store.store_name, x.count, x.total]);
+  });
+  return { summary, pest, compare, floors, inspections, pending, trend, pct, ranking };
 }
 
 const INS_HEAD = ['ลำดับ', 'วันที่-เวลา', 'ชั้น', 'รหัสร้าน', 'ชื่อร้าน', 'ปัญหาที่พบ', 'วิธีแก้ไข',
   'รายละเอียดวิธีแก้ไข', 'หมายเหตุ', 'ผู้ตรวจ', 'จำนวนรูป', 'ลิงก์รูปภาพ', 'ลิงก์ลายเซ็น'];
 const FLOOR_HEAD = ['ชั้น', 'ร้านทั้งหมด', 'ตรวจแล้ว', 'ยังไม่ได้ตรวจ', '%', 'พบหนู', 'พบแมลงสาบ'];
+const RANK_HEAD = ['ประเภทปัญหา', 'อันดับ', 'ชั้น', 'รหัสร้าน', 'ชื่อร้าน', 'จำนวนครั้งที่พบ', 'จำนวนครั้งที่ตรวจ'];
 const COMPARE_HEAD = ['ตัวชี้วัด', 'ช่วงนี้', 'ช่วงก่อนหน้า', 'เปลี่ยนแปลง'];
 const reportTitle = () => `รายงานการตรวจร้านค้าและศัตรูพืช ${state.range.label}`;
 const fileBase = () => {
@@ -700,6 +762,10 @@ function exportXlsx() {
   const ws4 = XLSX.utils.aoa_to_sheet([['ลำดับ', 'ชั้น', 'รหัสร้าน', 'ชื่อร้าน'], ...d.pending]);
   ws4['!cols'] = [{ wch: 6 }, { wch: 6 }, { wch: 10 }, { wch: 36 }];
   XLSX.utils.book_append_sheet(wb, ws4, 'ยังไม่ได้ตรวจ');
+
+  const ws5 = XLSX.utils.aoa_to_sheet([RANK_HEAD, ...d.ranking]);
+  ws5['!cols'] = [{ wch: 14 }, { wch: 7 }, { wch: 6 }, { wch: 10 }, { wch: 36 }, { wch: 12 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, ws5, 'อันดับร้าน');
 
   XLSX.writeFile(wb, `${fileBase()}.xlsx`);
   toast('ส่งออก Excel เรียบร้อย', 'success');
@@ -811,6 +877,8 @@ function buildPdfPages(root, d) {
   addChart('แนวโน้มการตรวจและปัญหาที่พบ', 'trendChart', 240);
   addChart('เปรียบเทียบรายชั้น (จำนวนร้านที่พบ)', 'floorChart', 220);
   addTable('สรุปรายชั้น', FLOOR_HEAD, d.floors);
+  addTable('อันดับร้านที่พบปัญหามากที่สุด (Top 10 ต่อประเภท)', ['ประเภท', 'อันดับ', 'รหัสร้าน', 'ชื่อร้าน', 'พบ (ครั้ง)', 'ตรวจ (ครั้ง)'],
+    d.ranking.filter((r) => r[1] <= 10).map((r) => [r[0], r[1], r[3], r[4], r[5], r[6]]));
   addTable('รายการบันทึกการตรวจ', ['#', 'วันที่-เวลา', 'รหัสร้าน', 'ชื่อร้าน', 'ปัญหา', 'วิธีแก้ไข', 'รายละเอียด / หมายเหตุ', 'ผู้ตรวจ'],
     d.inspections.map((r) => [r[0], r[1], r[3], r[4], r[5], r[6], [r[7], r[8]].filter(Boolean).join(' / '), r[9]]), 'ins');
   addTable('รายชื่อร้านที่ยังไม่ได้ตรวจ', ['#', 'ชั้น', 'รหัสร้าน', 'ชื่อร้าน'], d.pending);

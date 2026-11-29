@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <title>สรุปรายวัน | SBK Shop inspection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261129a">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <main class="container container-wide">
+    <div class="page-head">
+      <div>
+        <h1>สรุปรายวัน</h1>
+        <p class="muted" id="dayLabel">ดู เพิ่ม แก้ไข และลบบันทึกการตรวจของแต่ละวัน</p>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <section class="card login-card hidden" id="loginCard">
+      <div class="card-title">🔐 เข้าสู่ระบบ Admin</div>
+      <form id="loginForm">
+        <label class="label" for="email">อีเมล</label>
+        <input type="email" id="email" class="input" autocomplete="username" required>
+        <label class="label" for="password">รหัสผ่าน</label>
+        <input type="password" id="password" class="input" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary btn-block mt" id="loginBtn">เข้าสู่ระบบ</button>
+      </form>
+    </section>
+
+    <section class="hidden" id="content">
+      <!-- เลือกวัน -->
+      <div class="card">
+        <div class="day-bar">
+          <button type="button" class="btn btn-ghost nav-arrow" id="prevDay" aria-label="วันก่อนหน้า">‹</button>
+          <label class="field day-field">
+            <span class="label">เลือกวันที่</span>
+            <input type="date" class="input" id="dayInput">
+          </label>
+          <button type="button" class="btn btn-ghost nav-arrow" id="nextDay" aria-label="วันถัดไป">›</button>
+          <button type="button" class="btn btn-ghost" id="todayBtn">วันนี้</button>
+          <button type="button" class="btn btn-primary" id="addBtn">➕ เพิ่มบันทึก</button>
+        </div>
+      </div>
+
+      <!-- สรุปตัวเลขของวัน -->
+      <section class="stat-grid day-stats">
+        <div class="stat-card"><div class="stat-label">บันทึกทั้งหมด</div><div class="stat-value" id="sRecords">0</div><div class="stat-delta muted" id="sStores"></div></div>
+        <div class="stat-card pest-rat"><div class="stat-label">🐀 หนู</div><div class="stat-value" id="sRat">0</div><div class="stat-delta muted">ครั้ง</div></div>
+        <div class="stat-card pest-roach"><div class="stat-label">🪳 แมลงสาบ</div><div class="stat-value" id="sRoach">0</div><div class="stat-delta muted">ครั้ง</div></div>
+        <div class="stat-card pest-both"><div class="stat-label">🐀🪳 หนู-แมลงสาบ</div><div class="stat-value" id="sBoth">0</div><div class="stat-delta muted">ครั้ง</div></div>
+        <div class="stat-card ok"><div class="stat-label">✅ ไม่พบปัญหา</div><div class="stat-value" id="sNone">0</div><div class="stat-delta muted">ครั้ง</div></div>
+      </section>
+
+      <!-- รายการ -->
+      <div class="card">
+        <div class="list-tools">
+          <input type="search" id="search" class="input" placeholder="🔍 ค้นหารหัส ชื่อร้าน หรือผู้ตรวจ">
+        </div>
+        <div class="chip-row" id="problemChips" role="tablist" aria-label="กรองตามปัญหา"></div>
+        <div id="dayTable"></div>
+        <div class="pagination" id="pager"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/summary.js?v=20261129a"></script>
+</body>
+</html>

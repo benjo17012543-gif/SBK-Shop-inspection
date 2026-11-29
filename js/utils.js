@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=20261128d';
-import { isConfigured } from './supabase-client.js?v=20261128d';
+import { FLOORS, PAGE_SIZE } from './config.js?v=20261129a';
+import { isConfigured, checkSchema } from './supabase-client.js?v=20261129a';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -228,6 +228,7 @@ export function confirmDialog(message, okText = 'ยืนยัน', danger = t
 const NAV = [
   { key: 'inspect', href: 'index.html', icon: '📝', label: 'บันทึกการตรวจ' },
   { key: 'dashboard', href: 'dashboard.html', icon: '📊', label: 'Dashboard' },
+  { key: 'summary', href: 'summary.html', icon: '📅', label: 'สรุปรายวัน' },
   { key: 'stores', href: 'stores.html', icon: '🏪', label: 'จัดการร้านค้า' },
 ];
 
@@ -250,7 +251,7 @@ export function initLayout(active, { minimal = false } = {}) {
   header.innerHTML = `
     <div class="topbar-inner">
       <a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">🐀</span>
-        <span><strong>Pest Inspect</strong><small>ระบบตรวจร้านค้า & ศัตรูพืช</small></span></a>
+        <span><strong>SBK Shop inspection</strong><small>ระบบตรวจร้านค้า & ศัตรูพืช</small></span></a>
       <nav class="topnav">${links('topnav-link')}</nav>
       <div id="authSlot" class="auth-slot"></div>
     </div>`;
@@ -265,7 +266,16 @@ export function initLayout(active, { minimal = false } = {}) {
 }
 
 function addConfigBanner(insert) {
-  if (isConfigured && window.supabase) return;
+  if (isConfigured && window.supabase) {
+    checkSchema().then((msg) => {
+      if (!msg) return;
+      const b = document.createElement('div');
+      b.className = 'config-banner';
+      b.textContent = `⚠️ ${msg}`;
+      insert(b);
+    }).catch(() => {});
+    return;
+  }
   const b = document.createElement('div');
   b.className = 'config-banner';
   b.innerHTML = !isConfigured

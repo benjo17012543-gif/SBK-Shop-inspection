@@ -1,15 +1,22 @@
 -- =====================================================================
---  Pest Inspect — Supabase schema
+--  SBK Shop inspection — Supabase schema (schema: shop_inspection)
 --  วิธีใช้: Supabase Dashboard → SQL Editor → New query → วางทั้งไฟล์ → Run
 --  (รันซ้ำได้อย่างปลอดภัย)
 -- =====================================================================
 
 create extension if not exists pgcrypto;
 
+-- ตารางของระบบนี้อยู่ใน schema แยก "shop_inspection" (ไม่ปนกับตารางอื่นใน public)
+-- ⚠ หลังรันไฟล์นี้: Project Settings → Data API → Exposed schemas → เพิ่ม "shop_inspection"
+create schema if not exists shop_inspection;
+grant usage on schema shop_inspection to anon, authenticated, service_role;
+alter default privileges in schema shop_inspection
+  grant select, insert, update, delete on tables to anon, authenticated, service_role;
+
 -- ---------------------------------------------------------------------
 -- ตารางร้านค้า
 -- ---------------------------------------------------------------------
-create table if not exists public.stores (
+create table if not exists shop_inspection.stores (
   id          uuid primary key default gen_random_uuid(),
   store_code  text not null unique,
   store_name  text not null,
@@ -20,14 +27,14 @@ create table if not exists public.stores (
   updated_at  timestamptz not null default now(),
   constraint stores_code_floor_chk check (store_code ~* '^[B1-6]')
 );
-create index if not exists stores_floor_idx on public.stores (floor);
+create index if not exists stores_floor_idx on shop_inspection.stores (floor);
 
 -- ---------------------------------------------------------------------
 -- ตารางบันทึกการตรวจ
 -- ---------------------------------------------------------------------
-create table if not exists public.inspections (
+create table if not exists shop_inspection.inspections (
   id               uuid primary key default gen_random_uuid(),
-  store_id         uuid not null references public.stores (id) on delete restrict,
+  store_id         uuid not null references shop_inspection.stores (id) on delete restrict,
   store_code       text not null,          -- snapshot ณ เวลาที่ตรวจ
   store_name       text not null,          -- snapshot ณ เวลาที่ตรวจ
   problem          text not null
@@ -45,22 +52,29 @@ create table if not exists public.inspections (
   constraint inspections_images_chk
     check (coalesce(array_length(image_urls, 1), 0) <= 5)
 );
-create index if not exists inspections_created_idx on public.inspections (created_at desc);
-create index if not exists inspections_store_idx   on public.inspections (store_id, created_at desc);
+create index if not exists inspections_created_idx on shop_inspection.inspections (created_at desc);
+create index if not exists inspections_store_idx   on shop_inspection.inspections (store_id, created_at desc);
 
 -- updated_at อัตโนมัติ
-create or replace function public.set_updated_at() returns trigger
+create or replace function shop_inspection.set_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
-drop trigger if exists stores_updated_at on public.stores;
-create trigger stores_updated_at before update on public.stores
-  for each row execute function public.set_updated_at();
+drop trigger if exists stores_updated_at on shop_inspection.stores;
+create trigger stores_updated_at before update on shop_inspection.stores
+  for each row execute function shop_inspection.set_updated_at();
 
--- บังคับ created_at = เวลาเซิร์ฟเวอร์เสมอ (ป้องกันการปลอมเวลา)
-create or replace function public.force_created_at() returns trigger
-language plpgsql as $$ begin new.created_at = now(); return new; end $$;
-drop trigger if exists inspections_created_at on public.inspections;
-create trigger inspections_created_at before insert on public.inspections
-  for each row execute function public.force_created_at();
+-- พนักงาน (anon): created_at = เวลาเซิร์ฟเวอร์เสมอ (ป้องกันการปลอมเวลา)
+-- Admin (ล็อกอิน): กำหนดวัน-เวลาเองได้ (หน้าสรุปรายวัน เพิ่ม/แก้ไขย้อนหลัง)
+create or replace function shop_inspection.force_created_at() returns trigger
+language plpgsql security invoker as $$
+begin
+  if new.created_at is null or coalesce(auth.role(), 'anon') <> 'authenticated' then
+    new.created_at = now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists inspections_created_at on shop_inspection.inspections;
+create trigger inspections_created_at before insert on shop_inspection.inspections
+  for each row execute function shop_inspection.force_created_at();
 
 -- ---------------------------------------------------------------------
 -- Row Level Security
@@ -68,28 +82,30 @@ create trigger inspections_created_at before insert on public.inspections
 --   authenticated (Admin)      : จัดการทุกอย่าง
 --   ⚠ ปิด "Allow new users to sign up" ใน Authentication เพื่อให้มีเฉพาะ Admin ที่สร้างเอง
 -- ---------------------------------------------------------------------
-alter table public.stores      enable row level security;
-alter table public.inspections enable row level security;
+grant select, insert, update, delete on all tables in schema shop_inspection to anon, authenticated, service_role;
 
-drop policy if exists stores_select_anon on public.stores;
-drop policy if exists stores_admin_all   on public.stores;
-create policy stores_select_anon on public.stores
+alter table shop_inspection.stores      enable row level security;
+alter table shop_inspection.inspections enable row level security;
+
+drop policy if exists stores_select_anon on shop_inspection.stores;
+drop policy if exists stores_admin_all   on shop_inspection.stores;
+create policy stores_select_anon on shop_inspection.stores
   for select to anon using (is_active);
-create policy stores_admin_all on public.stores
+create policy stores_admin_all on shop_inspection.stores
   for all to authenticated using (true) with check (true);
 
-drop policy if exists inspections_select on public.inspections;
-drop policy if exists inspections_insert on public.inspections;
-drop policy if exists inspections_update on public.inspections;
-drop policy if exists inspections_delete on public.inspections;
-create policy inspections_select on public.inspections
+drop policy if exists inspections_select on shop_inspection.inspections;
+drop policy if exists inspections_insert on shop_inspection.inspections;
+drop policy if exists inspections_update on shop_inspection.inspections;
+drop policy if exists inspections_delete on shop_inspection.inspections;
+create policy inspections_select on shop_inspection.inspections
   for select to anon, authenticated using (true);
-create policy inspections_insert on public.inspections
+create policy inspections_insert on shop_inspection.inspections
   for insert to anon, authenticated
-  with check (exists (select 1 from public.stores s where s.id = store_id and s.is_active));
-create policy inspections_update on public.inspections
+  with check (exists (select 1 from shop_inspection.stores s where s.id = store_id and s.is_active));
+create policy inspections_update on shop_inspection.inspections
   for update to authenticated using (true) with check (true);
-create policy inspections_delete on public.inspections
+create policy inspections_delete on shop_inspection.inspections
   for delete to authenticated using (true);
 
 -- ---------------------------------------------------------------------

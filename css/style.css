@@ -69,7 +69,7 @@ code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-s
 .auth-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 999px; }
 .auth-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
 
-.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr);
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
 .bottomnav-link { height: var(--bottomnav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-decoration: none; color: var(--muted); font-size: .78rem; font-weight: 500; }
@@ -449,3 +449,55 @@ textarea.input { resize: vertical; min-height: 84px; }
   .splash-book { width: 92px; height: 108px; }
   .splash-clock { margin-top: 14px; }
 }
+
+/* ================= Ranking (dashboard) ================= */
+.seg-tabs.rank-tabs { grid-template-columns: repeat(3, 1fr); }
+.rank-tabs .seg-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-size: .92rem; }
+.rank-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.rank-grid { display: grid; grid-template-columns: 1fr; gap: 6px 24px; }
+@media (min-width: 900px) { .rank-grid { grid-template-columns: 1fr 1fr; } }
+.rank-head { font-size: .95rem; margin: 6px 0 8px; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rank-item { font: inherit; color: inherit; width: 100%; text-align: left; display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
+.rank-item:hover { border-color: var(--primary-600); background: var(--primary-50); }
+.rank-no { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: #f1f5f9; color: var(--muted); }
+.rank-no.top1 { background: #fde68a; color: #78350f; }
+.rank-no.top2 { background: #e2e8f0; color: #334155; }
+.rank-no.top3 { background: #fed7aa; color: #7c2d12; }
+.rank-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rank-name { font-weight: 500; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-bar { height: 6px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.rank-bar span { display: block; height: 100%; border-radius: 999px; }
+.rank-val { text-align: right; font-size: .85rem; white-space: nowrap; }
+.rank-val b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.rank-val small { display: block; color: var(--muted); font-size: .75rem; }
+.rank-list .empty { padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+
+/* ================= Summary (รายวัน) ================= */
+.day-bar { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.day-field { flex: 1 1 200px; }
+.day-field .label { margin-top: 0; }
+.day-bar #addBtn { margin-left: auto; }
+@media (max-width: 560px) {
+  .day-bar { display: grid; grid-template-columns: 46px 1fr 46px; }
+  .day-bar .day-field { grid-column: 1 / -1; grid-row: 1; }
+  .day-bar #prevDay { grid-column: 1; grid-row: 2; }
+  .day-bar #todayBtn { grid-column: 2; grid-row: 2; }
+  .day-bar #nextDay { grid-column: 3; grid-row: 2; }
+  .day-bar #addBtn { grid-column: 1 / -1; margin: 0; }
+}
+.day-stats { grid-template-columns: repeat(2, 1fr); }
+.day-stats .stat-card:first-child { grid-column: 1 / -1; }
+@media (min-width: 900px) { .day-stats { grid-template-columns: repeat(5, 1fr); } .day-stats .stat-card:first-child { grid-column: auto; } }
+.stat-card.pest-rat { border-left-color: #257de0; }
+.stat-card.pest-roach { border-left-color: #f47230; }
+.stat-card.pest-both { border-left-color: #00b894; }
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.day-table .td-action .btn { padding: 4px 8px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.form-grid .field .label { margin-top: 12px; }
+.pick-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.pick-list .store-item { min-height: 48px; padding: 8px 12px; }
+.pick-hint { padding: 6px 2px; }

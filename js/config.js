@@ -11,6 +11,10 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_Ji9G34XqBU8-zHAyRRevQQ_IIWtUuUz
  * ------------------------------------------------------------------- */
 export const STORAGE_BUCKET = 'inspection-images';
 
+/** schema ที่เก็บตาราง stores / inspections (แยกจากตารางอื่นใน public)
+ *  ต้องเพิ่มใน Supabase → Project Settings → Data API → Exposed schemas ด้วย */
+export const DB_SCHEMA = 'shop_inspection';
+
 /** ชั้นของร้านค้า — ใช้อักษรตัวแรกของรหัสร้านเป็นชั้น (เพิ่ม/ลดได้) */
 export const FLOORS = ['B', '1', '2', '3', '4', '5', '6'];
 

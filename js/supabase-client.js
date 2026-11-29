@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261128d';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_SCHEMA } from './config.js?v=20261129a';
 
 /** true เมื่อผู้ใช้ใส่ค่า URL/KEY จริงใน config.js แล้ว */
 export const isConfigured =
@@ -9,6 +9,7 @@ export const isConfigured =
 export const sb = isConfigured && window.supabase
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true },
+      db: { schema: DB_SCHEMA },
     })
   : null;
 
@@ -57,4 +58,18 @@ export async function uploadBlob(bucket, path, blob, contentType) {
   });
   if (error) throw error;
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+/** ตรวจว่า API มองเห็น schema ของระบบหรือยัง → คืนข้อความเตือน (หรือ null ถ้าปกติ) */
+export async function checkSchema() {
+  if (!sb) return null;
+  const { error } = await sb.from('stores').select('id', { head: true, count: 'exact' }).limit(1);
+  if (!error) return null;
+  if (error.code === 'PGRST106' || /schema must be/i.test(error.message)) {
+    return `ยังไม่ได้เปิด schema "${DB_SCHEMA}" ให้ API — ไปที่ Supabase → Project Settings → Data API → Exposed schemas → เพิ่ม ${DB_SCHEMA} แล้วกด Save`;
+  }
+  if (error.code === '42P01' || error.code === 'PGRST205' || /does not exist|could not find the table/i.test(error.message)) {
+    return `ไม่พบตารางใน schema "${DB_SCHEMA}" — กรุณารัน supabase/migration-03-separate-schema.sql ใน SQL Editor`;
+  }
+  return null;
 }
