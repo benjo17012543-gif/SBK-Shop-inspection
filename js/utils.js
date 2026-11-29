@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=20261129a';
-import { isConfigured, checkSchema } from './supabase-client.js?v=20261129a';
+import { FLOORS, PAGE_SIZE } from './config.js?v=20261129b';
+import { isConfigured, checkSchema } from './supabase-client.js?v=20261129b';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -226,7 +226,6 @@ export function confirmDialog(message, okText = 'ยืนยัน', danger = t
 /* ---------------- Layout (แถบนำทาง) ---------------- */
 
 const NAV = [
-  { key: 'inspect', href: 'index.html', icon: '📝', label: 'บันทึกการตรวจ' },
   { key: 'dashboard', href: 'dashboard.html', icon: '📊', label: 'Dashboard' },
   { key: 'summary', href: 'summary.html', icon: '📅', label: 'สรุปรายวัน' },
   { key: 'stores', href: 'stores.html', icon: '🏪', label: 'จัดการร้านค้า' },
@@ -250,7 +249,7 @@ export function initLayout(active, { minimal = false } = {}) {
   header.className = 'topbar';
   header.innerHTML = `
     <div class="topbar-inner">
-      <a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">🐀</span>
+      <a class="brand" href="dashboard.html"><span class="brand-logo" aria-hidden="true">🐀</span>
         <span><strong>SBK Shop inspection</strong><small>ระบบตรวจร้านค้า & ศัตรูพืช</small></span></a>
       <nav class="topnav">${links('topnav-link')}</nav>
       <div id="authSlot" class="auth-slot"></div>

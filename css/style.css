@@ -69,7 +69,7 @@ code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-s
 .auth-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 999px; }
 .auth-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
 
-.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr);
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr);
   background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
 .bottomnav-link { height: var(--bottomnav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-decoration: none; color: var(--muted); font-size: .78rem; font-weight: 500; }

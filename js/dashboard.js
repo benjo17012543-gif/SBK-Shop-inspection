@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261129a';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261129a';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261129b';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261129b';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
   openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=20261129a';
+} from './utils.js?v=20261129b';
 
 initLayout('dashboard');
 
@@ -376,7 +376,7 @@ function renderCharts(cur, prev) {
         tooltip: {
           filter: (item) => item.raw > 0,
           callbacks: {
-            title: (items) => buckets[items[0].dataIndex].full,
+            title: (items) => (items.length ? buckets[items[0].dataIndex].full : ''),
             footer: (items) => `รวม ${items.reduce((a, b) => a + b.raw, 0)} ครั้ง`,
           },
         },
@@ -410,6 +410,7 @@ function renderCharts(cur, prev) {
         tooltip: {
           callbacks: {
             afterTitle: (items) => {
+              if (!items.length) return '';
               const f = floors[items[0].dataIndex];
               return `ตรวจแล้ว ${cur.done.filter((s) => getFloor(s.store_code) === f).length} ร้าน`;
             },
