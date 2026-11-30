@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
   <meta http-equiv="Cache-Control" content="no-cache">
-  <title>สรุปรายวัน | SBK Shop inspection</title>
+  <title>สรุปรายการ | SBK Shop inspection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261129b">
+  <link rel="stylesheet" href="css/style.css?v=20261130b">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
   <main class="container container-wide">
     <div class="page-head">
       <div>
-        <h1>สรุปรายวัน</h1>
-        <p class="muted" id="dayLabel">ดู เพิ่ม แก้ไข และลบบันทึกการตรวจของแต่ละวัน</p>
+        <h1>สรุปรายการบันทึก</h1>
+        <p class="muted" id="periodLabel">ดู แก้ไข และลบบันทึกการตรวจ</p>
       </div>
     </div>
 
@@ -34,21 +34,26 @@
     </section>
 
     <section class="hidden" id="content">
-      <!-- เลือกวัน -->
+      <!-- ช่วงเวลา -->
       <div class="card">
-        <div class="day-bar">
-          <button type="button" class="btn btn-ghost nav-arrow" id="prevDay" aria-label="วันก่อนหน้า">‹</button>
-          <label class="field day-field">
-            <span class="label">เลือกวันที่</span>
-            <input type="date" class="input" id="dayInput">
-          </label>
-          <button type="button" class="btn btn-ghost nav-arrow" id="nextDay" aria-label="วันถัดไป">›</button>
+        <div class="seg-tabs sum-modes" role="tablist" id="modeTabs"></div>
+        <div class="period-bar">
+          <button type="button" class="btn btn-ghost nav-arrow" id="prevBtn" aria-label="ก่อนหน้า">‹</button>
+          <div class="period-fields" id="periodFields"></div>
+          <button type="button" class="btn btn-ghost nav-arrow" id="nextBtn" aria-label="ถัดไป">›</button>
           <button type="button" class="btn btn-ghost" id="todayBtn">วันนี้</button>
-          <button type="button" class="btn btn-primary" id="addBtn">➕ เพิ่มบันทึก</button>
+        </div>
+        <!-- ปฏิทินเลือกวัน (รายสัปดาห์ / รายเดือน) -->
+        <div class="cal-wrap hidden" id="calWrap">
+          <div class="cal-head">
+            <span class="label" id="calTitle">เลือกวันเพื่อดูเฉพาะวัน</span>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="clearDay">ดูทั้งช่วง ✕</button>
+          </div>
+          <div class="cal" id="calendar"></div>
         </div>
       </div>
 
-      <!-- สรุปตัวเลขของวัน -->
+      <!-- สรุปตัวเลข -->
       <section class="stat-grid day-stats">
         <div class="stat-card"><div class="stat-label">บันทึกทั้งหมด</div><div class="stat-value" id="sRecords">0</div><div class="stat-delta muted" id="sStores"></div></div>
         <div class="stat-card pest-rat"><div class="stat-label">🐀 หนู</div><div class="stat-value" id="sRat">0</div><div class="stat-delta muted">ครั้ง</div></div>
@@ -63,12 +68,12 @@
           <input type="search" id="search" class="input" placeholder="🔍 ค้นหารหัส ชื่อร้าน หรือผู้ตรวจ">
         </div>
         <div class="chip-row" id="problemChips" role="tablist" aria-label="กรองตามปัญหา"></div>
-        <div id="dayTable"></div>
+        <div id="listTable"></div>
         <div class="pagination" id="pager"></div>
       </div>
     </section>
   </main>
 
-  <script type="module" src="js/summary.js?v=20261129b"></script>
+  <script type="module" src="js/summary.js?v=20261130b"></script>
 </body>
 </html>

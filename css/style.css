@@ -69,7 +69,7 @@ code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-s
 .auth-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 999px; }
 .auth-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
 
-.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(2, 1fr);
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr);
   background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
 .bottomnav-link { height: var(--bottomnav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-decoration: none; color: var(--muted); font-size: .78rem; font-weight: 500; }
@@ -476,3 +476,45 @@ textarea.input { resize: vertical; min-height: 84px; }
 .rank-val b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .rank-val small { display: block; color: var(--muted); font-size: .75rem; }
 .rank-list .empty { padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+
+/* ================= Summary (สรุปรายการ) ================= */
+.seg-tabs.sum-modes { grid-template-columns: repeat(3, 1fr); }
+.day-stats { grid-template-columns: repeat(2, 1fr); }
+.day-stats .stat-card:first-child { grid-column: 1 / -1; }
+@media (min-width: 900px) { .day-stats { grid-template-columns: repeat(5, 1fr); } .day-stats .stat-card:first-child { grid-column: auto; } }
+.stat-card.pest-rat { border-left-color: #257de0; }
+.stat-card.pest-roach { border-left-color: #f47230; }
+.stat-card.pest-both { border-left-color: #00b894; }
+#todayBtn { min-height: 46px; }
+@media (max-width: 560px) {
+  #content .period-bar #todayBtn { grid-column: 2; grid-row: 2; }
+}
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.day-table .td-action .btn { padding: 4px 8px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.form-grid .field .label { margin-top: 12px; }
+.pick-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.pick-list .store-item { min-height: 48px; padding: 8px 12px; }
+.pick-hint { padding: 6px 2px; }
+
+/* ปฏิทินเลือกวัน */
+.cal-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cal-head .label { margin: 0; font-weight: 500; color: var(--muted); font-size: .88rem; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 560px; }
+@media (max-width: 560px) { .cal { gap: 4px; } .cal-cell { min-height: 42px; aspect-ratio: auto; padding: 2px 0; } .cal-cell.out { min-height: 0; } .cal-date { font-size: .85rem; } .cal-n { font-size: .66rem; } }
+.cal-dow { text-align: center; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.cal-cell { font: inherit; position: relative; min-width: 0; width: 100%; box-sizing: border-box; aspect-ratio: 1 / .8; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: #fff; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px; }
+.cal-cell.out { border: 0; background: transparent; cursor: default; }
+.cal-cell:hover:not(.out) { border-color: var(--primary-600); }
+.cal-date { font-weight: 600; font-size: .95rem; line-height: 1.1; }
+.cal-n { font-size: .72rem; font-weight: 700; color: var(--primary); min-height: 1em; }
+.cal-cell.lv1 { background: #f0fdfa; }
+.cal-cell.lv2 { background: #ccfbf1; }
+.cal-cell.lv3 { background: #99f6e4; }
+.cal-cell.lv4 { background: #5eead4; }
+.cal-cell.today { box-shadow: inset 0 0 0 2px #f59e0b; }
+.cal-cell.sel { background: var(--primary); border-color: var(--primary); color: #fff; }
+.cal-cell.sel .cal-n { color: #fff; }
