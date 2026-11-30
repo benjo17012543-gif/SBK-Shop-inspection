@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261129b';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261129b';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261130a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261130a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
   openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=20261129b';
+} from './utils.js?v=20261130a';
 
 initLayout('dashboard');
 
@@ -110,31 +110,71 @@ function yearOptions(sel) {
   return ys.map((y) => `<option value="${y}" ${y === sel ? 'selected' : ''}>${y + 543}</option>`).join('');
 }
 
+/** สัปดาห์ (จันทร์–อาทิตย์) ทั้งหมดที่มีวันอยู่ในเดือนนั้น */
+function weeksOfMonth(year, month) {
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const weeks = [];
+  for (let s = addDays(first, -((first.getDay() + 6) % 7)); s <= last; s = addDays(s, 7)) {
+    const e = addDays(s, 6);
+    weeks.push({ start: s, label: `สัปดาห์ที่ ${weeks.length + 1} · ${s.getDate()} ${THAI_MONTHS_SHORT[s.getMonth()]} – ${e.getDate()} ${THAI_MONTHS_SHORT[e.getMonth()]}` });
+  }
+  return weeks;
+}
+const mondayOf = (d) => addDays(sod(d), -((d.getDay() + 6) % 7));
+
 function renderFields() {
   const p = state.period;
   const a = p.anchor;
   const f = $('periodFields');
-  if (p.mode === 'day' || p.mode === 'week') {
-    f.innerHTML = `<label class="field"><span class="label">${p.mode === 'day' ? 'วันที่' : 'เลือกวันใดก็ได้ในสัปดาห์'}</span>
+  const monthSel = (m) => `<label class="field"><span class="label">เดือน</span><select class="input" id="fMonth">
+        ${THAI_MONTHS.map((x, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
+  const yearSel = (y) => `<label class="field"><span class="label">ปี (พ.ศ.)</span><select class="input" id="fYear">${yearOptions(y)}</select></label>`;
+  if (p.mode === 'day') {
+    f.innerHTML = `<label class="field"><span class="label">วันที่</span>
       <input type="date" class="input" id="fDate" value="${isoDate(a)}"></label>`;
+  } else if (p.mode === 'week') {
+    // เดือนที่แสดง = เดือนที่เลือกไว้ (p.weekMonth) หรือเดือนของวันที่ที่เลือก
+    const mon = mondayOf(a);
+    const ref = p.weekMonth || a;
+    const y = ref.getFullYear(); const m = ref.getMonth();
+    const weeks = weeksOfMonth(y, m);
+    f.innerHTML = `${monthSel(m)}${yearSel(y)}
+      <label class="field field-wide"><span class="label">สัปดาห์</span><select class="input" id="fWeek">
+        ${weeks.map((w) => `<option value="${isoDate(w.start)}" ${isoDate(w.start) === isoDate(mon) ? 'selected' : ''}>${w.label}</option>`).join('')}
+      </select></label>`;
   } else if (p.mode === 'month') {
-    f.innerHTML = `<label class="field"><span class="label">เดือน</span><select class="input" id="fMonth">
-        ${THAI_MONTHS.map((m, i) => `<option value="${i}" ${i === a.getMonth() ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
-      <label class="field"><span class="label">ปี (พ.ศ.)</span><select class="input" id="fYear">${yearOptions(a.getFullYear())}</select></label>`;
+    f.innerHTML = monthSel(a.getMonth()) + yearSel(a.getFullYear());
   } else if (p.mode === 'year') {
-    f.innerHTML = `<label class="field"><span class="label">ปี (พ.ศ.)</span><select class="input" id="fYear">${yearOptions(a.getFullYear())}</select></label>`;
+    f.innerHTML = yearSel(a.getFullYear());
   } else {
     f.innerHTML = `<label class="field"><span class="label">ตั้งแต่วันที่</span><input type="date" class="input" id="fFrom" value="${isoDate(p.from)}"></label>
       <label class="field"><span class="label">ถึงวันที่</span><input type="date" class="input" id="fTo" value="${isoDate(p.to)}"></label>`;
   }
   f.dataset.mode = p.mode;
-  f.querySelectorAll('input,select').forEach((el) => el.addEventListener('change', () => { readFields(); load(); }));
+  f.querySelectorAll('input,select').forEach((el) => el.addEventListener('change', () => {
+    readFields(el.id);
+    if (p.mode === 'week') renderFields(); // อัปเดตรายการสัปดาห์ตามเดือน/ปีที่เลือก
+    load();
+  }));
 }
 
-function readFields() {
+function readFields(changedId) {
   const p = state.period;
   const v = (id) => $(id)?.value;
-  if (p.mode === 'day' || p.mode === 'week') { if (v('fDate')) p.anchor = parseDate(v('fDate')); }
+  if (p.mode === 'day') { if (v('fDate')) p.anchor = parseDate(v('fDate')); }
+  else if (p.mode === 'week') {
+    if (changedId === 'fMonth' || changedId === 'fYear') {
+      // เปลี่ยนเดือน/ปี → เลือกสัปดาห์ที่มี "วันนี้" ถ้าอยู่ในเดือนนั้น ไม่เช่นนั้นเลือกสัปดาห์แรก
+      const y = Number(v('fYear')); const m = Number(v('fMonth'));
+      p.weekMonth = new Date(y, m, 1);
+      const inMonth = today.getFullYear() === y && today.getMonth() === m;
+      p.anchor = inMonth ? sod(today) : weeksOfMonth(y, m)[0].start;
+    } else if (v('fWeek')) {
+      p.anchor = parseDate(v('fWeek'));
+      p.weekMonth = new Date(Number(v('fYear')), Number(v('fMonth')), 1);
+    }
+  }
   else if (p.mode === 'month') p.anchor = new Date(Number(v('fYear')), Number(v('fMonth')), 1);
   else if (p.mode === 'year') p.anchor = new Date(Number(v('fYear')), 0, 1);
   else {
@@ -147,7 +187,7 @@ function shift(dir) {
   const p = state.period;
   const a = p.anchor;
   if (p.mode === 'day') p.anchor = addDays(a, dir);
-  else if (p.mode === 'week') p.anchor = addDays(a, 7 * dir);
+  else if (p.mode === 'week') { p.anchor = addDays(mondayOf(a), 7 * dir); p.weekMonth = null; }
   else if (p.mode === 'month') p.anchor = new Date(a.getFullYear(), a.getMonth() + dir, 1);
   else if (p.mode === 'year') p.anchor = new Date(a.getFullYear() + dir, 0, 1);
   else {

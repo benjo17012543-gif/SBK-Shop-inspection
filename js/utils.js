@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=20261129b';
-import { isConfigured, checkSchema } from './supabase-client.js?v=20261129b';
+import { FLOORS, PAGE_SIZE } from './config.js?v=20261130a';
+import { isConfigured, checkSchema } from './supabase-client.js?v=20261130a';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -227,7 +227,6 @@ export function confirmDialog(message, okText = 'ยืนยัน', danger = t
 
 const NAV = [
   { key: 'dashboard', href: 'dashboard.html', icon: '📊', label: 'Dashboard' },
-  { key: 'summary', href: 'summary.html', icon: '📅', label: 'สรุปรายวัน' },
   { key: 'stores', href: 'stores.html', icon: '🏪', label: 'จัดการร้านค้า' },
 ];
 

@@ -62,16 +62,9 @@ drop trigger if exists stores_updated_at on shop_inspection.stores;
 create trigger stores_updated_at before update on shop_inspection.stores
   for each row execute function shop_inspection.set_updated_at();
 
--- พนักงาน (anon): created_at = เวลาเซิร์ฟเวอร์เสมอ (ป้องกันการปลอมเวลา)
--- Admin (ล็อกอิน): กำหนดวัน-เวลาเองได้ (หน้าสรุปรายวัน เพิ่ม/แก้ไขย้อนหลัง)
+-- บังคับ created_at = เวลาเซิร์ฟเวอร์เสมอ (ป้องกันการปลอมเวลา)
 create or replace function shop_inspection.force_created_at() returns trigger
-language plpgsql security invoker as $$
-begin
-  if new.created_at is null or coalesce(auth.role(), 'anon') <> 'authenticated' then
-    new.created_at = now();
-  end if;
-  return new;
-end $$;
+language plpgsql as $$ begin new.created_at = now(); return new; end $$;
 drop trigger if exists inspections_created_at on shop_inspection.inspections;
 create trigger inspections_created_at before insert on shop_inspection.inspections
   for each row execute function shop_inspection.force_created_at();

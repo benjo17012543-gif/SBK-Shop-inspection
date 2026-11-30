@@ -69,7 +69,7 @@ code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-s
 .auth-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 999px; }
 .auth-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
 
-.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr);
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(2, 1fr);
   background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
 .bottomnav-link { height: var(--bottomnav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-decoration: none; color: var(--muted); font-size: .78rem; font-weight: 500; }
@@ -209,6 +209,9 @@ textarea.input { resize: vertical; min-height: 84px; }
 .period-bar { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
 .period-fields { display: flex; gap: 8px; flex: 1 1 260px; min-width: 0; }
 .period-fields .field { flex: 1 1 0; min-width: 0; }
+.period-fields .field-wide { flex: 2 1 0; }
+.period-fields[data-mode="week"] { flex-wrap: wrap; }
+@media (max-width: 560px) { .period-fields[data-mode="week"] .field-wide { flex-basis: 100%; } }
 .period-fields .label { margin-top: 0; }
 .nav-arrow { font-size: 1.4rem; width: 46px; padding: 0; min-height: 46px; }
 .period-bar #viewBtn { min-height: 46px; }
@@ -473,31 +476,3 @@ textarea.input { resize: vertical; min-height: 84px; }
 .rank-val b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .rank-val small { display: block; color: var(--muted); font-size: .75rem; }
 .rank-list .empty { padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius-sm); }
-
-/* ================= Summary (รายวัน) ================= */
-.day-bar { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
-.day-field { flex: 1 1 200px; }
-.day-field .label { margin-top: 0; }
-.day-bar #addBtn { margin-left: auto; }
-@media (max-width: 560px) {
-  .day-bar { display: grid; grid-template-columns: 46px 1fr 46px; }
-  .day-bar .day-field { grid-column: 1 / -1; grid-row: 1; }
-  .day-bar #prevDay { grid-column: 1; grid-row: 2; }
-  .day-bar #todayBtn { grid-column: 2; grid-row: 2; }
-  .day-bar #nextDay { grid-column: 3; grid-row: 2; }
-  .day-bar #addBtn { grid-column: 1 / -1; margin: 0; }
-}
-.day-stats { grid-template-columns: repeat(2, 1fr); }
-.day-stats .stat-card:first-child { grid-column: 1 / -1; }
-@media (min-width: 900px) { .day-stats { grid-template-columns: repeat(5, 1fr); } .day-stats .stat-card:first-child { grid-column: auto; } }
-.stat-card.pest-rat { border-left-color: #257de0; }
-.stat-card.pest-roach { border-left-color: #f47230; }
-.stat-card.pest-both { border-left-color: #00b894; }
-.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
-.chip-row::-webkit-scrollbar { display: none; }
-.day-table .td-action .btn { padding: 4px 8px; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-.form-grid .field .label { margin-top: 12px; }
-.pick-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
-.pick-list .store-item { min-height: 48px; padding: 8px 12px; }
-.pick-hint { padding: 6px 2px; }
