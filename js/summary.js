@@ -1,12 +1,12 @@
 import {
   STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=20261130b';
-import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=20261130b';
+} from './config.js?v=20261201a';
+import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=20261201a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast, setBusy,
   openModal, openLightbox, confirmDialog, uuid, formatBytes,
-} from './utils.js?v=20261130b';
-import { compressImage } from './image-compress.js?v=20261130b';
+} from './utils.js?v=20261201a';
+import { compressImage } from './image-compress.js?v=20261201a';
 
 initLayout('summary');
 

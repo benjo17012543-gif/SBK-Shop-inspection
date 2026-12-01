@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <title>เปรียบเทียบร้านค้า | SBK Shop inspection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261201a">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <main class="container container-wide">
+    <div class="page-head">
+      <div>
+        <h1>⚖️ เปรียบเทียบร้านค้า</h1>
+        <p class="muted" id="cmpLabel">ร้านที่พบปัญหาบ่อยที่สุด / น้อยที่สุด เทียบเดือนต่อเดือน หรือปีต่อปี</p>
+      </div>
+    </div>
+
+    <!-- เลือกช่วงที่จะเปรียบเทียบ -->
+    <section class="card">
+      <div class="seg-tabs cmp-modes" role="tablist" id="modeTabs"></div>
+      <div class="cmp-periods">
+        <div class="cmp-period a">
+          <div class="cmp-period-title"><span class="swatch a"></span>ช่วง A (ช่วงหลัก)</div>
+          <div class="cmp-fields" id="fieldsA"></div>
+        </div>
+        <button type="button" class="btn btn-ghost cmp-swap" id="swapBtn" aria-label="สลับช่วง A และ B" title="สลับช่วง A ↔ B">⇄</button>
+        <div class="cmp-period b">
+          <div class="cmp-period-title"><span class="swatch b"></span>ช่วง B (เทียบกับ)</div>
+          <div class="cmp-fields" id="fieldsB"></div>
+        </div>
+      </div>
+      <div class="cmp-presets" id="presets"></div>
+    </section>
+
+    <!-- ประเภทปัญหา -->
+    <div class="seg-tabs cat-tabs" role="tablist" id="catTabs"></div>
+
+    <!-- สรุปตัวเลข -->
+    <section class="stat-grid cmp-stats" id="cmpStats"></section>
+
+    <!-- อันดับ A vs B -->
+    <section class="card">
+      <div class="chart-head">
+        <div class="card-title">🏆 อันดับร้าน: ช่วง A เทียบช่วง B</div>
+        <div class="seg-tabs mini-tabs" role="tablist" id="rankMode">
+          <button type="button" class="seg-tab active" data-rank="most">🔺 พบมากที่สุด</button>
+          <button type="button" class="seg-tab" data-rank="least">🔻 พบน้อยที่สุด</button>
+        </div>
+      </div>
+      <div class="rank-grid">
+        <div>
+          <h4 class="rank-head"><span class="swatch a"></span><span id="rankTitleA">ช่วง A</span></h4>
+          <ol class="rank-list" id="rankA"></ol>
+        </div>
+        <div>
+          <h4 class="rank-head"><span class="swatch b"></span><span id="rankTitleB">ช่วง B</span></h4>
+          <ol class="rank-list" id="rankB"></ol>
+        </div>
+      </div>
+      <p class="hint" id="rankHint">🔁 = ร้านที่ติดอันดับทั้งสองช่วง · "พบน้อยที่สุด" นับเฉพาะร้านที่พบอย่างน้อย 1 ครั้ง</p>
+    </section>
+
+    <!-- กราฟ -->
+    <section class="card">
+      <div class="card-title">📊 Top 10 ร้านที่พบมากที่สุด (รวมทั้งสองช่วง) · ช่วง A เทียบ B</div>
+      <div class="chart-box tall"><canvas id="cmpChart" role="img" aria-label="กราฟแท่งเปรียบเทียบจำนวนครั้งที่พบของร้าน 10 อันดับแรก ช่วง A และช่วง B"></canvas></div>
+    </section>
+
+    <!-- ตารางการเปลี่ยนแปลง -->
+    <section class="card">
+      <div class="chart-head">
+        <div class="card-title">📋 การเปลี่ยนแปลงรายร้าน</div>
+        <button type="button" class="btn btn-export xlsx btn-sm" id="exportXlsx">📗 Export Excel</button>
+      </div>
+      <div class="chip-row" id="changeChips"></div>
+      <div class="list-tools">
+        <input type="search" id="search" class="input" placeholder="🔍 ค้นหารหัสหรือชื่อร้าน">
+      </div>
+      <div id="changeTable"></div>
+      <div class="pagination" id="pager"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/compare.js?v=20261201a"></script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 import {
   STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION,
   IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=20261130b';
-import { sb, uploadBlob } from './supabase-client.js?v=20261130b';
+} from './config.js?v=20261201a';
+import { sb, uploadBlob } from './supabase-client.js?v=20261201a';
 import {
   initLayout, getFloor, compareStores, escapeHtml, paginate, renderPagination,
   toast, setBusy, monthRange, monthKey, uuid, formatBytes, openLightbox,
-} from './utils.js?v=20261130b';
-import { compressImage } from './image-compress.js?v=20261130b';
-import { SignaturePad } from './signature-pad.js?v=20261130b';
-import { initSplash } from './splash.js?v=20261130b';
+} from './utils.js?v=20261201a';
+import { compressImage } from './image-compress.js?v=20261201a';
+import { SignaturePad } from './signature-pad.js?v=20261201a';
+import { initSplash } from './splash.js?v=20261201a';
 
 initLayout('inspect', { minimal: true }); // หน้าพนักงาน: ไม่มีแถบเมนูด้านบน
 

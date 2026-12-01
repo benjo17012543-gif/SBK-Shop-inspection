@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261130b';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261130b';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261201a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261201a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
-  openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=20261130b';
+  openLightbox, confirmDialog, initSortToggle, floorsInOrder, dashboardView, menuLabel,
+} from './utils.js?v=20261201a';
 
 initLayout('dashboard');
 
@@ -328,6 +328,7 @@ function renderAll() {
   $('compareLabel').textContent = state.range ? `ช่วงนี้: ${state.range.label.replace(/^(วันที่|สัปดาห์|ช่วง) /, '')} · ช่วงก่อน: ${state.range.prevLabel}` : '';
   renderCharts(cur, prev);
   renderRanking(cur);
+  renderTeaser(cur);
   renderList();
 }
 
@@ -930,12 +931,48 @@ $('exportCsv').addEventListener('click', exportCsv);
 $('exportXlsx').addEventListener('click', exportXlsx);
 $('exportPdf').addEventListener('click', exportPdf);
 
+
+/* ================= Top ร้านที่พบปัญหา (การ์ดในหน้าภาพรวม) ================= */
+function renderTeaser(cur) {
+  const rows = cur.done.map((s) => {
+    const list = cur.byStore.get(s.id) || [];
+    return { store: s, count: list.filter((i) => i.problem !== NO_PROBLEM).length, total: list.length };
+  }).filter((r) => r.count > 0)
+    .sort((a, b) => b.count - a.count || compareStores(a.store, b.store)).slice(0, 5);
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  $('topTeaser').innerHTML = rows.length ? rows.map((x, i) => `<li>
+    <button type="button" class="rank-item" data-store="${x.store.id}">
+      <span class="rank-no ${i < 3 ? `top${i + 1}` : ''}">${i + 1}</span>
+      <span class="rank-main">
+        <span class="rank-name"><span class="store-code">${escapeHtml(x.store.store_code)}</span> ${escapeHtml(x.store.store_name)}</span>
+        <span class="rank-bar"><span style="width:${(x.count / max) * 100}%;background:${CURRENT_COLOR}"></span></span>
+      </span>
+      <span class="rank-val"><b>${x.count}</b> ครั้ง<small>จากตรวจ ${x.total}</small></span>
+    </button></li>`).join('') : '<li class="empty">ไม่พบปัญหาในช่วงนี้ 🎉</li>';
+  $('topTeaser').querySelectorAll('[data-store]').forEach((b) => b.addEventListener('click', () => {
+    const s = state.stores.find((x) => x.id === b.dataset.store);
+    showStoreDetail(`${s.store_code} · ${s.store_name} — บันทึกที่พบปัญหา`, [s], (i) => i.problem !== NO_PROBLEM);
+  }));
+}
+
+/* ================= มุมมอง (เมนู ☰) ================= */
+function applyView() {
+  const view = dashboardView();
+  document.querySelectorAll('[data-view]').forEach((el) => { el.hidden = el.dataset.view !== view; });
+  const item = menuLabel(`dashboard#${view}`);
+  $('viewTitle').textContent = `${item.icon} ${item.label}`;
+  document.title = `${item.label} | SBK Shop inspection`;
+  if (state.range) renderAll(); // วาดกราฟใหม่เมื่อมุมมองแสดงผล (กราฟที่ซ่อนอยู่จะมีขนาด 0)
+}
+window.addEventListener('hashchange', () => { applyView(); window.scrollTo({ top: 0 }); });
+
 /* ================= เริ่มต้น ================= */
 (async () => {
   if (window.Chart) chartDefaults();
   else toast('โหลดไลบรารีกราฟไม่สำเร็จ', 'warn');
   renderModeTabs();
   renderFields();
+  applyView();
   state.admin = !!(await renderAuthChip());
   load();
 })();
