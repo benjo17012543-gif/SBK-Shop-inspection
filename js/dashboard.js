@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261201a';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261201a';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261202a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261202a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
-  openLightbox, confirmDialog, initSortToggle, floorsInOrder, dashboardView, menuLabel,
-} from './utils.js?v=20261201a';
+  openLightbox, confirmDialog, initSortToggle, floorsInOrder,
+} from './utils.js?v=20261202a';
 
 initLayout('dashboard');
 
@@ -955,24 +955,12 @@ function renderTeaser(cur) {
   }));
 }
 
-/* ================= มุมมอง (เมนู ☰) ================= */
-function applyView() {
-  const view = dashboardView();
-  document.querySelectorAll('[data-view]').forEach((el) => { el.hidden = el.dataset.view !== view; });
-  const item = menuLabel(`dashboard#${view}`);
-  $('viewTitle').textContent = `${item.icon} ${item.label}`;
-  document.title = `${item.label} | SBK Shop inspection`;
-  if (state.range) renderAll(); // วาดกราฟใหม่เมื่อมุมมองแสดงผล (กราฟที่ซ่อนอยู่จะมีขนาด 0)
-}
-window.addEventListener('hashchange', () => { applyView(); window.scrollTo({ top: 0 }); });
-
 /* ================= เริ่มต้น ================= */
 (async () => {
   if (window.Chart) chartDefaults();
   else toast('โหลดไลบรารีกราฟไม่สำเร็จ', 'warn');
   renderModeTabs();
   renderFields();
-  applyView();
   state.admin = !!(await renderAuthChip());
   load();
 })();

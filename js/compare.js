@@ -1,8 +1,8 @@
-import { NO_PROBLEM } from './config.js?v=20261201a';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261201a';
+import { NO_PROBLEM } from './config.js?v=20261202a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261202a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast,
-} from './utils.js?v=20261201a';
+} from './utils.js?v=20261202a';
 
 initLayout('compare');
 renderAuthChip();

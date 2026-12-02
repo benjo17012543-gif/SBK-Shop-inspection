@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261201a">
+  <link rel="stylesheet" href="css/style.css?v=20261202a">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
   <!-- ไลบรารี Export (โหลดแบบ defer) -->
@@ -21,7 +21,7 @@
   <main class="container container-wide">
     <div class="page-head">
       <div>
-        <h1 id="viewTitle">📊 ภาพรวม</h1>
+        <h1>Dashboard สรุปผล</h1>
         <p class="muted" id="periodLabel">—</p>
       </div>
     </div>
@@ -46,7 +46,7 @@
     </section>
 
     <!-- ===================== ภาพรวม ===================== -->
-    <div data-view="overview">
+    <div id="overview">
       <section class="stat-grid">
         <div class="stat-card"><div class="stat-label">ร้านทั้งหมด</div><div class="stat-value" id="statTotal">0</div><div class="stat-delta muted">ร้านที่เปิดใช้งาน</div></div>
         <div class="stat-card ok"><div class="stat-label">ตรวจแล้ว</div><div class="stat-value" id="statDone">0</div><div class="stat-delta" id="deltaDone"></div></div>
@@ -122,7 +122,8 @@
     </div>
 
     <!-- ===================== อันดับร้าน ===================== -->
-    <div data-view="ranking" hidden>
+    <div id="ranking" class="dash-section">
+      <h2 class="view-title">🏆 อันดับร้านที่พบปัญหา</h2>
       <section class="card">
         <p class="hint mt0">นับจำนวนครั้งที่พบในช่วงที่เลือก · กดที่ร้านเพื่อดูรายละเอียดและรูปภาพ · ต้องการเทียบเดือนต่อเดือน/ปีต่อปี ใช้เมนู <a href="compare.html">เปรียบเทียบร้านค้า</a></p>
         <div class="seg-tabs rank-tabs" id="rankTabs" role="tablist"></div>
@@ -141,7 +142,8 @@
     </div>
 
     <!-- ===================== รายชั้น ===================== -->
-    <div data-view="floors" hidden>
+    <div id="floors" class="dash-section">
+      <h2 class="view-title">🏢 วิเคราะห์รายชั้น</h2>
       <section class="card">
         <div class="card-title">ความคืบหน้าการตรวจรายชั้น</div>
         <div class="floor-progress" id="floorProgress"></div>
@@ -153,7 +155,8 @@
     </div>
 
     <!-- ===================== วิธีแก้ไข ===================== -->
-    <div data-view="methods" hidden>
+    <div id="methods" class="dash-section">
+      <h2 class="view-title">🧰 วิธีแก้ไขที่ใช้</h2>
       <section class="card">
         <div class="card-title">จำนวนครั้งที่ใช้แต่ละวิธี</div>
         <div class="method-stats" id="methodStats"></div>
@@ -161,7 +164,8 @@
     </div>
 
     <!-- ===================== สถานะการตรวจร้าน ===================== -->
-    <div data-view="status" hidden>
+    <div id="status" class="dash-section">
+      <h2 class="view-title">📋 สถานะการตรวจร้าน</h2>
       <section class="card">
         <div class="seg-tabs" role="tablist">
           <button type="button" class="seg-tab active" data-tab="done" role="tab">✅ ตรวจแล้ว <span class="count" id="tabDoneCount">0</span></button>
@@ -178,6 +182,6 @@
     </div>
   </main>
 
-  <script type="module" src="js/dashboard.js?v=20261201a"></script>
+  <script type="module" src="js/dashboard.js?v=20261202a"></script>
 </body>
 </html>

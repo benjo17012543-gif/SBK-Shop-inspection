@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=20261201a';
-import { isConfigured, checkSchema } from './supabase-client.js?v=20261201a';
+import { FLOORS, PAGE_SIZE } from './config.js?v=20261202a';
+import { isConfigured, checkSchema } from './supabase-client.js?v=20261202a';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -225,36 +225,13 @@ export function confirmDialog(message, okText = 'ยืนยัน', danger = t
 
 /* ---------------- Layout (แถบนำทาง) ---------------- */
 
-/** เมนูหลัก (☰) ของหน้า Admin — จัดเป็นกลุ่ม */
-const MENU = [
-  { group: 'Dashboard', items: [
-    { key: 'dashboard#overview', href: 'dashboard.html#overview', icon: '📊', label: 'ภาพรวม' },
-    { key: 'dashboard#ranking', href: 'dashboard.html#ranking', icon: '🏆', label: 'อันดับร้านที่พบปัญหา' },
-    { key: 'dashboard#floors', href: 'dashboard.html#floors', icon: '🏢', label: 'วิเคราะห์รายชั้น' },
-    { key: 'dashboard#methods', href: 'dashboard.html#methods', icon: '🧰', label: 'วิธีแก้ไขที่ใช้' },
-    { key: 'dashboard#status', href: 'dashboard.html#status', icon: '📋', label: 'สถานะการตรวจร้าน' },
-  ] },
-  { group: 'วิเคราะห์', items: [
-    { key: 'compare', href: 'compare.html', icon: '⚖️', label: 'เปรียบเทียบร้านค้า' },
-  ] },
-  { group: 'จัดการข้อมูล', items: [
-    { key: 'summary', href: 'summary.html', icon: '📅', label: 'สรุปรายการบันทึก' },
-    { key: 'stores', href: 'stores.html', icon: '🏪', label: 'จัดการร้านค้า' },
-  ] },
+/** เมนูบนแถบด้านบน (มือถือ: แถบด้านล่าง) ของหน้า Admin */
+const NAV = [
+  { key: 'dashboard', href: 'dashboard.html', icon: '📊', label: 'Dashboard' },
+  { key: 'compare', href: 'compare.html', icon: '⚖️', label: 'เปรียบเทียบร้านค้า' },
+  { key: 'summary', href: 'summary.html', icon: '📅', label: 'สรุปรายการ' },
+  { key: 'stores', href: 'stores.html', icon: '🏪', label: 'จัดการร้านค้า' },
 ];
-const DASHBOARD_VIEWS = ['overview', 'ranking', 'floors', 'methods', 'status'];
-
-/** มุมมองปัจจุบันของ Dashboard จาก #hash */
-export function dashboardView() {
-  const v = location.hash.slice(1);
-  return DASHBOARD_VIEWS.includes(v) ? v : 'overview';
-}
-
-/** ชื่อเมนูของ key (ใช้เป็นหัวข้อหน้า) */
-export function menuLabel(key) {
-  for (const g of MENU) for (const it of g.items) if (it.key === key) return it;
-  return null;
-}
 
 /**
  * minimal = true → หน้าสำหรับพนักงาน (User): ไม่มีแถบด้านบนและเมนู
@@ -265,61 +242,27 @@ export function initLayout(active, { minimal = false } = {}) {
     addConfigBanner((b) => document.body.prepend(b));
     return;
   }
-  const activeKey = () => (active === 'dashboard' ? `dashboard#${dashboardView()}` : active);
+  const links = (cls) => NAV.map((n) => `
+    <a href="${n.href}" class="${cls} ${n.key === active ? 'active' : ''}" ${n.key === active ? 'aria-current="page"' : ''}>
+      <span class="nav-icon" aria-hidden="true">${n.icon}</span><span>${n.label}</span>
+    </a>`).join('');
 
   const header = document.createElement('header');
   header.className = 'topbar';
   header.innerHTML = `
     <div class="topbar-inner">
-      <button type="button" class="menu-btn" id="menuBtn" aria-label="เปิดเมนู" aria-controls="drawer" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <a class="brand" href="dashboard.html#overview"><span class="brand-logo" aria-hidden="true">🐀</span>
+      <a class="brand" href="dashboard.html"><span class="brand-logo" aria-hidden="true">🐀</span>
         <span><strong>SBK Shop inspection</strong><small>ระบบตรวจร้านค้า & ศัตรูพืช</small></span></a>
+      <nav class="topnav" aria-label="เมนูหลัก">${links('topnav-link')}</nav>
       <div id="authSlot" class="auth-slot"></div>
     </div>`;
   document.body.prepend(header);
 
-  const drawer = document.createElement('div');
-  drawer.className = 'drawer-root';
-  drawer.innerHTML = `
-    <div class="drawer-backdrop" data-close-drawer></div>
-    <nav class="drawer" id="drawer" aria-label="เมนูหลัก">
-      <div class="drawer-head">
-        <span class="brand-logo" aria-hidden="true">🐀</span>
-        <div><strong>SBK Shop inspection</strong><small>เลือกข้อมูลที่ต้องการดู</small></div>
-        <button type="button" class="icon-btn" data-close-drawer aria-label="ปิดเมนู">✕</button>
-      </div>
-      <div class="drawer-body">
-        ${MENU.map((g) => `<div class="drawer-group">
-          <div class="drawer-group-title">${g.group}</div>
-          ${g.items.map((it) => `<a href="${it.href}" class="drawer-link" data-key="${it.key}">
-            <span class="nav-icon" aria-hidden="true">${it.icon}</span><span>${it.label}</span></a>`).join('')}
-        </div>`).join('')}
-      </div>
-      <div class="drawer-foot"><a href="index.html" class="drawer-link small-link">📝 เปิดหน้าบันทึกของพนักงาน</a></div>
-    </nav>`;
-  document.body.appendChild(drawer);
-
-  const btn = header.querySelector('#menuBtn');
-  const open = (on) => {
-    drawer.classList.toggle('open', on);
-    document.body.classList.toggle('no-scroll', on);
-    btn.setAttribute('aria-expanded', String(on));
-    if (on) drawer.querySelector('.drawer-link.active, .drawer-link')?.focus({ preventScroll: true });
-  };
-  const paintActive = () => drawer.querySelectorAll('.drawer-link[data-key]').forEach((a) => {
-    const on = a.dataset.key === activeKey();
-    a.classList.toggle('active', on);
-    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  });
-  paintActive();
-  window.addEventListener('hashchange', paintActive);
-  btn.addEventListener('click', () => open(!drawer.classList.contains('open')));
-  drawer.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close-drawer]') || e.target.closest('.drawer-link')) open(false);
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) { open(false); btn.focus(); } });
+  const bottom = document.createElement('nav');
+  bottom.className = 'bottomnav';
+  bottom.setAttribute('aria-label', 'เมนูหลัก');
+  bottom.innerHTML = links('bottomnav-link');
+  document.body.appendChild(bottom);
 
   addConfigBanner((b) => header.after(b));
 }
