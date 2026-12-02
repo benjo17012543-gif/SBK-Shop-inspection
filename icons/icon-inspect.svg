@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#14605b"/>
+      <stop offset=".55" stop-color="#0b3b3b"/>
+      <stop offset="1" stop-color="#06201f"/>
+    </radialGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cf5df"/>
+      <stop offset=".5" stop-color="#2cc7b8"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6f4f2"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0f2fe" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#7dd3fc" stop-opacity=".55"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#5eead4" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- วงแหวนจางๆ -->
+  <g fill="none" stroke="#5eead4" stroke-opacity=".10" stroke-width="3">
+    <circle cx="512" cy="430" r="250"/><circle cx="512" cy="430" r="340"/><circle cx="512" cy="430" r="430"/>
+  </g>
+  <circle cx="512" cy="430" r="300" fill="url(#glow)"/>
+
+  <!-- สมุดตรวจ -->
+  <g transform="rotate(-8 500 430)" filter="url(#shadow)">
+    <rect x="336" y="186" width="350" height="470" rx="46" fill="#0a5b56"/>
+    <rect x="318" y="168" width="350" height="470" rx="46" fill="url(#cover)"/>
+    <rect x="368" y="210" width="262" height="388" rx="26" fill="url(#page)"/>
+    <rect x="404" y="248" width="150" height="24" rx="12" fill="#99f6e4"/>
+    <!-- เช็กลิสต์ -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="404" y="312" width="46" height="46" rx="12" stroke="#0f766e" stroke-width="9"/>
+      <path d="M414 336l11 11 22-26" stroke="#16a34a" stroke-width="12"/>
+      <rect x="404" y="392" width="46" height="46" rx="12" stroke="#0f766e" stroke-width="9"/>
+      <path d="M414 416l11 11 22-26" stroke="#16a34a" stroke-width="12"/>
+      <rect x="404" y="472" width="46" height="46" rx="12" stroke="#0f766e" stroke-width="9"/>
+    </g>
+    <rect x="474" y="324" width="122" height="20" rx="10" fill="#cbd5e1"/>
+    <rect x="474" y="404" width="100" height="20" rx="10" fill="#cbd5e1"/>
+    <rect x="474" y="484" width="112" height="20" rx="10" fill="#e2e8f0"/>
+    <!-- ห่วงสันสมุด -->
+    <g fill="#f8fafc" stroke="#0f766e" stroke-width="7">
+      <rect x="290" y="222" width="62" height="28" rx="14"/><rect x="290" y="298" width="62" height="28" rx="14"/>
+      <rect x="290" y="374" width="62" height="28" rx="14"/><rect x="290" y="450" width="62" height="28" rx="14"/>
+      <rect x="290" y="526" width="62" height="28" rx="14"/>
+    </g>
+  </g>
+
+  <!-- แว่นขยาย -->
+  <g filter="url(#shadow)">
+    <path d="M700 612l70 70" stroke="#0f172a" stroke-width="44" stroke-linecap="round"/>
+    <path d="M700 612l70 70" stroke="#f59e0b" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="640" cy="552" r="92" fill="url(#lens)" stroke="#ffffff" stroke-width="22"/>
+    <path d="M590 512a62 62 0 0 1 52-30" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+  </g>
+
+
+  <text x="512" y="900" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-weight="800"
+        font-size="132" letter-spacing="22" fill="#ffffff">SBK</text>
+</svg>

@@ -566,3 +566,10 @@ html { scroll-behavior: smooth; }
 @media (max-width: 400px) { .bottomnav-link { font-size: .7rem; } }
 /* แถบด้านบน 4 เมนูบนจอกลาง */
 @media (min-width: 900px) and (max-width: 1180px) { .topnav-link { padding: 8px 10px; font-size: .92rem; } .brand small { display: none; } }
+
+/* ================= โหมดแอป (ปักหน้าโฮม iOS/Android) ================= */
+/* แถบสถานะโปร่งใส → เว้นที่ให้รอยบาก/แถบสถานะด้านบน */
+.topbar { padding-top: env(safe-area-inset-top); }
+body.minimal > main { padding-top: calc(env(safe-area-inset-top) + 16px); }
+.toast-wrap { top: calc(var(--topbar-h) + env(safe-area-inset-top) + 12px); }
+body.minimal .toast-wrap { top: calc(env(safe-area-inset-top) + 12px); }
