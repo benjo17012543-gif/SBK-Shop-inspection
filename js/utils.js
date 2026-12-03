@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=20261203a';
-import { sb, isConfigured, checkSchema, getSession, signIn, renderAuthChip } from './supabase-client.js?v=20261203a';
+import { FLOORS, PAGE_SIZE, SOLUTION_OPTIONS, SOLUTION_EXCLUSIVE_GROUPS } from './config.js?v=20261203b';
+import { sb, isConfigured, checkSchema, getSession, signIn, renderAuthChip } from './supabase-client.js?v=20261203b';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -335,4 +335,48 @@ function addConfigBanner(insert) {
     ? '⚠️ ยังไม่ได้ตั้งค่า Supabase — กรุณาแก้ไข <code>SUPABASE_URL</code> และ <code>SUPABASE_ANON_KEY</code> ในไฟล์ <code>js/config.js</code>'
     : '⚠️ โหลดไลบรารี Supabase ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต';
   insert(b);
+}
+
+/* ---------------- วิธีแก้ไขปัญหา (เลือกได้หลายข้อ) ---------------- */
+export const METHOD_SEP = ', ';
+/** แยกค่าในฐานข้อมูล "วางกรงดักหนู, โยนยาเบื่อหนู" → ['วางกรงดักหนู', 'โยนยาเบื่อหนู'] */
+export const parseMethods = (v) => String(v || '').split(/\s*,\s*/).filter(Boolean);
+const groupOf = (m) => SOLUTION_EXCLUSIVE_GROUPS.findIndex((g) => g.includes(m));
+
+/**
+ * ช่องติ๊กเลือกวิธีแก้ไข พร้อมกฎล็อกตาม SOLUTION_EXCLUSIVE_GROUPS (config.js)
+ * คืนค่า { get(): string[], set(arr), el }
+ */
+export function methodPicker(container, { selected = [], onChange } = {}) {
+  let value = selected.filter((m) => SOLUTION_OPTIONS.includes(m));
+  // บันทึกเก่าที่มีค่าซึ่งไม่อยู่ในรายการแล้ว → แสดงไว้ด้วย ไม่ให้ข้อมูลหาย
+  const extra = selected.filter((m) => !SOLUTION_OPTIONS.includes(m));
+  const options = [...SOLUTION_OPTIONS, ...extra];
+  value = [...value, ...extra];
+  const render = () => {
+    const usedGroups = new Set(value.map(groupOf).filter((g) => g >= 0));
+    container.innerHTML = options.map((m) => {
+      const g = groupOf(m);
+      const locked = g >= 0 && usedGroups.size && !usedGroups.has(g);
+      const on = value.includes(m);
+      const lockedBy = locked ? value.filter((v) => groupOf(v) >= 0 && groupOf(v) !== g).join(' / ') : '';
+      return `<label class="method-opt ${on ? 'on' : ''} ${locked ? 'locked' : ''}">
+        <input type="checkbox" value="${escapeHtml(m)}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+        <span class="method-box" aria-hidden="true"></span>
+        <span class="method-text">${escapeHtml(m)}${locked ? `<small>🔒 ใช้ร่วมกับ "${escapeHtml(lockedBy)}" ไม่ได้</small>` : ''}</span>
+      </label>`;
+    }).join('');
+    container.querySelectorAll('input').forEach((cb) => cb.addEventListener('change', () => {
+      value = cb.checked ? [...value, cb.value] : value.filter((x) => x !== cb.value);
+      value = options.filter((m) => value.includes(m)); // เรียงตามลำดับใน config
+      render();
+      onChange?.(value);
+    }));
+  };
+  render();
+  return {
+    el: container,
+    get: () => [...value],
+    set: (arr) => { value = options.filter((m) => (arr || []).includes(m)); render(); onChange?.(value); },
+  };
 }

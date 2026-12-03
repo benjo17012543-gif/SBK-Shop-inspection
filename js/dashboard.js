@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261203a';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261203a';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261203b';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261203b';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
-  openLightbox, confirmDialog, initSortToggle, floorsInOrder, adminGate,
-} from './utils.js?v=20261203a';
+  openLightbox, confirmDialog, initSortToggle, floorsInOrder, adminGate, parseMethods,
+} from './utils.js?v=20261203b';
 
 initLayout('dashboard');
 
@@ -318,10 +318,10 @@ function renderAll() {
 
   // วิธีแก้ไขที่ใช้
   const methodCount = {};
-  cur.inspections.forEach((i) => { if (i.solution_method) methodCount[i.solution_method] = (methodCount[i.solution_method] || 0) + 1; });
+  cur.inspections.forEach((i) => parseMethods(i.solution_method).forEach((m) => { methodCount[m] = (methodCount[m] || 0) + 1; }));
   const maxM = Math.max(1, ...Object.values(methodCount));
   $('methodStats').innerHTML = Object.keys(methodCount).length
-    ? SOLUTION_OPTIONS.filter((m) => methodCount[m]).map((m) => `
+    ? [...SOLUTION_OPTIONS, ...Object.keys(methodCount).filter((m) => !SOLUTION_OPTIONS.includes(m))].filter((m) => methodCount[m]).map((m) => `
       <div class="bar-row"><span class="bar-label">${m}</span>
         <div class="bar"><div class="bar-fill" style="width:${(methodCount[m] / maxM) * 100}%"></div></div>
         <span class="bar-num">${methodCount[m]}</span></div>`).join('')

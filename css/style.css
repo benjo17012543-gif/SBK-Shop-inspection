@@ -574,3 +574,20 @@ body.minimal > main { padding-top: calc(env(safe-area-inset-top) + 16px); }
 .toast-wrap { top: calc(var(--topbar-h) + env(safe-area-inset-top) + 12px); }
 body.minimal .toast-wrap { top: calc(env(safe-area-inset-top) + 12px); }
 .gate-hidden { display: none !important; }
+
+/* ================= ช่องติ๊กวิธีแก้ไข ================= */
+.method-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .method-list { grid-template-columns: 1fr 1fr; } }
+.method-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.method-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.method-box { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid #94a3b8; background: #fff; display: grid; place-items: center; }
+.method-opt.on { border-color: var(--primary); background: var(--primary-50); }
+.method-opt.on .method-box { background: var(--primary); border-color: var(--primary); }
+.method-opt.on .method-box::after { content: ''; width: 6px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg); }
+.method-text { font-weight: 500; display: flex; flex-direction: column; line-height: 1.3; }
+.method-text small { font-weight: 400; color: var(--muted); font-size: .76rem; margin-top: 2px; }
+.method-opt.locked { cursor: not-allowed; background: #f8fafc; border-style: dashed; }
+.method-opt.locked .method-text { color: #94a3b8; }
+.method-opt.locked .method-box { border-color: #cbd5e1; background: #f1f5f9; }
+.method-opt:focus-within:not(.locked) { box-shadow: 0 0 0 3px rgba(13,148,136,.2); }
