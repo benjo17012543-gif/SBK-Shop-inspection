@@ -50,18 +50,20 @@ export class SignaturePad {
     this.onChange?.(this);
   }
 
-  /** คืนค่า PNG Blob พื้นขาว ขนาดพอดี (ย่อให้กว้างไม่เกิน 600px เพื่อประหยัดพื้นที่) */
-  toBlob() {
+  /** คืนค่ารูปลายเซ็นพื้นขาว ขนาดเล็กที่สุด (กว้างไม่เกิน 480px, WebP → ถ้าไม่รองรับใช้ JPEG) */
+  async toBlob() {
     const rect = this.canvas.getBoundingClientRect();
-    const scale = Math.min(1, 600 / rect.width) * 1.5;
+    const scale = Math.min(1, 480 / rect.width);
     const out = document.createElement('canvas');
     out.width = Math.round(rect.width * scale);
     out.height = Math.round(rect.height * scale);
     const ctx = out.getContext('2d');
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, out.width, out.height);
-    this.#paint(ctx, out.width, out.height, scale);
-    return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+    this.#paint(ctx, out.width, out.height, Math.max(scale, 0.8)); // เส้นไม่บางเกินไปหลังย่อ
+    const enc = (type, q) => new Promise((resolve) => out.toBlob(resolve, type, q));
+    const webp = await enc('image/webp', 0.6);
+    return webp && webp.type === 'image/webp' ? webp : enc('image/jpeg', 0.6);
   }
 
   #point(e) {

@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261203b';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261203b';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261203d';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261203d';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
   openLightbox, confirmDialog, initSortToggle, floorsInOrder, adminGate, parseMethods,
-} from './utils.js?v=20261203b';
+} from './utils.js?v=20261203d';
 
 initLayout('dashboard');
 

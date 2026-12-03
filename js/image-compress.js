@@ -55,28 +55,28 @@ function draw(source, maxDim) {
 }
 
 export async function compressImage(file, {
-  maxDim = 1280, quality = 0.6, minQuality = 0.4, targetBytes = 200 * 1024,
+  maxDim = 960, minDim = 720, quality = 0.45, minQuality = 0.3, targetBytes = 45 * 1024, forceType,
 } = {}) {
   if (!file.type.startsWith('image/')) throw new Error('ไฟล์ที่เลือกไม่ใช่รูปภาพ');
   const source = await decode(file);
-  const type = supportsWebp() ? 'image/webp' : 'image/jpeg';
+  const type = forceType || (supportsWebp() ? 'image/webp' : 'image/jpeg');
   const ext = type === 'image/webp' ? 'webp' : 'jpg';
 
   let dim = maxDim;
   let result;
-  // สูงสุด 3 รอบของการย่อขนาด
-  for (let round = 0; round < 3; round++) {
+  // ลดคุณภาพทีละขั้นก่อน ถ้ายังเกินเป้า → ย่อขนาดลงทีละ 15% (ไม่ต่ำกว่า minDim) สูงสุด 4 รอบ
+  for (let round = 0; round < 4; round++) {
     const { canvas, w, h } = draw(source, dim);
     let q = quality;
     let blob = await canvasToBlob(canvas, type, q);
     while (blob.size > targetBytes && q > minQuality + 0.001) {
-      q = Math.max(minQuality, +(q - 0.1).toFixed(2));
+      q = Math.max(minQuality, +(q - 0.05).toFixed(2));
       blob = await canvasToBlob(canvas, type, q);
     }
     canvas.width = canvas.height = 0; // คืนหน่วยความจำ (สำคัญบนมือถือ)
     result = { blob, width: w, height: h, quality: q };
-    if (blob.size <= targetBytes || Math.max(w, h) <= 800) break;
-    dim = Math.round(Math.max(w, h) * 0.75);
+    if (blob.size <= targetBytes || Math.max(w, h) <= minDim) break;
+    dim = Math.max(minDim, Math.round(Math.max(w, h) * 0.85));
   }
   source.close?.();
 

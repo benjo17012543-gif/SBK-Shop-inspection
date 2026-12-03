@@ -1,12 +1,12 @@
 import {
-  STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=20261203b';
-import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=20261203b';
+  STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
+} from './config.js?v=20261203d';
+import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=20261203d';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast, setBusy,
-  openModal, openLightbox, confirmDialog, uuid, formatBytes, methodPicker, parseMethods, METHOD_SEP,
-} from './utils.js?v=20261203b';
-import { compressImage } from './image-compress.js?v=20261203b';
+  openModal, openLightbox, confirmDialog, uuid, formatBytes, applySolutionLocks,
+} from './utils.js?v=20261203d';
+import { compressImage } from './image-compress.js?v=20261203d';
 
 initLayout('summary');
 
@@ -369,8 +369,9 @@ function openForm(rec) {
       <label class="label" for="fProblem">ปัญหาที่พบ <span class="req">*</span></label>
       <select class="input" id="fProblem">${[...new Set([...PROBLEM_OPTIONS, rec.problem])].map((p) => `<option ${rec.problem === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}</select>
       <div id="fMethodWrap">
-        <label class="label">วิธีแก้ไข <span class="req">*</span> <span class="muted small">(เลือกได้หลายข้อ)</span></label>
-        <div class="method-list" id="fMethods" role="group" aria-label="วิธีแก้ไขปัญหา"></div>
+        <label class="label" for="fMethod">วิธีแก้ไข <span class="req">*</span></label>
+        <select class="input" id="fMethod"><option value="">— เลือก —</option>
+          ${[...new Set([...SOLUTION_OPTIONS, ...(rec.solution_method ? [rec.solution_method] : [])])].map((p) => `<option value="${escapeHtml(p)}" ${rec.solution_method === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}</select>
       </div>
       <div id="fDetailWrap">
         <label class="label" for="fDetail">ระบุวิธีแก้ไขปัญหา <span class="req" id="fDetailReq">*</span></label>
@@ -418,17 +419,18 @@ function openForm(rec) {
   showStore(); searchStores();
 
   // ----- ปัญหา -----
-  const methods = methodPicker(q('#fMethods'), { selected: parseMethods(rec.solution_method), onChange: () => sync() });
   const sync = () => {
     const none = q('#fProblem').value === NO_PROBLEM;
     q('#fMethodWrap').classList.toggle('hidden', none);
-    if (none && methods.get().length) { methods.set([]); return; }
+    if (none) q('#fMethod').value = '';
+    applySolutionLocks(q('#fMethod')); // เลือก กรง/ถาดกาว/ยาเบื่อ → ล็อกหยอดเจล
     // รายละเอียด: แสดงเมื่อเลือก "อื่นๆ" (หรือบันทึกเดิมมีรายละเอียดอยู่แล้ว)
-    const other = methods.get().includes(OTHER_SOLUTION);
+    const other = q('#fMethod').value === OTHER_SOLUTION;
     q('#fDetailWrap').classList.toggle('hidden', !other && !q('#fDetail').value.trim());
     q('#fDetailReq').classList.toggle('hidden', !other);
   };
   q('#fProblem').addEventListener('change', sync);
+  q('#fMethod').addEventListener('change', sync);
   sync();
 
   // ----- รูป -----
@@ -468,12 +470,12 @@ function openForm(rec) {
   q('#insForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const problem = q('#fProblem').value;
-    const method = methods.get();
+    const method = q('#fMethod').value;
     const detail = q('#fDetail').value.trim();
     const inspector = q('#fInspector').value.trim();
     const err = !store ? 'กรุณาเลือกร้านค้า'
-      : problem !== NO_PROBLEM && !method.length ? 'กรุณาเลือกวิธีแก้ไขอย่างน้อย 1 ข้อ'
-      : method.includes(OTHER_SOLUTION) && !detail ? 'กรุณาระบุวิธีแก้ไขปัญหา (เลือก "อื่นๆ")'
+      : problem !== NO_PROBLEM && !method ? 'กรุณาเลือกวิธีแก้ไข'
+      : method === OTHER_SOLUTION && !detail ? 'กรุณาระบุวิธีแก้ไขปัญหา (เลือก "อื่นๆ")'
       : !inspector ? 'กรุณากรอกชื่อผู้ตรวจ'
       : photos.some((p) => p.pending) ? 'กรุณารอให้บีบอัดรูปเสร็จก่อน' : '';
     if (err) { toast(err, 'warn'); return; }
@@ -493,7 +495,7 @@ function openForm(rec) {
         store_code: store.store_code,
         store_name: store.store_name,
         problem,
-        solution_method: problem === NO_PROBLEM ? null : method.join(METHOD_SEP),
+        solution_method: problem === NO_PROBLEM ? null : method,
         solution_detail: detail || null,
         remarks: q('#fRemarks').value.trim() || null,
         inspector_name: inspector,

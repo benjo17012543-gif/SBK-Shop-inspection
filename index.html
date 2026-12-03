@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261203b">
+  <link rel="stylesheet" href="css/style.css?v=20261203d">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -118,8 +118,10 @@
       <!-- 4. วิธีการแก้ไข -->
       <section class="card" id="solutionSection">
         <div class="card-title"><span class="step">4</span>วิธีการแก้ไขปัญหา <span class="req">*</span></div>
-        <p class="hint mt0">เลือกได้มากกว่า 1 ข้อ · หยอดเจล ใช้ร่วมกับ กรง / ถาดกาว / ยาเบื่อหนู ไม่ได้</p>
-        <div class="method-list" id="methodList" role="group" aria-label="วิธีแก้ไขปัญหา"></div>
+        <label class="label" for="solutionMethod">เลือกวิธีแก้ไข</label>
+        <select id="solutionMethod" class="input">
+          <option value="">— เลือกวิธีแก้ไข —</option>
+        </select>
         <!-- แสดงเฉพาะเมื่อเลือก "อื่นๆ" -->
         <div id="detailWrap" class="hidden">
           <label class="label" for="solutionDetail">ระบุวิธีแก้ไขปัญหา <span class="req">*</span></label>
@@ -169,6 +171,6 @@
     </form>
   </main>
 
-  <script type="module" src="js/inspection.js?v=20261203b"></script>
+  <script type="module" src="js/inspection.js?v=20261203d"></script>
 </body>
 </html>
