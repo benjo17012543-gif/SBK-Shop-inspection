@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
   <!-- ไอคอนแอป / ปักหน้าโฮม -->
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-inspect-32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-inspect.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/inspect-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/inspect-180.png">
   <link rel="manifest" href="manifest-inspect.webmanifest">
   <meta name="apple-mobile-web-app-title" content="SBK ตรวจร้าน">
   <meta name="application-name" content="SBK ตรวจร้าน">
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261202b">
+  <link rel="stylesheet" href="css/style.css?v=20261203a">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -99,28 +99,39 @@
         </div>
       </section>
 
-      <!-- 2. ปัญหาที่พบ -->
+      <!-- 2. ผู้ตรวจ -->
       <section class="card">
-        <div class="card-title"><span class="step">2</span>ปัญหาที่พบ <span class="req">*</span></div>
+        <div class="card-title"><span class="step">2</span>ผู้ตรวจ <span class="req">*</span></div>
+        <label class="label" for="inspectorName">ชื่อพนักงานผู้ตรวจ</label>
+        <input type="text" id="inspectorName" class="input" placeholder="ชื่อ-นามสกุล" autocomplete="name" required>
+        <p class="hint">ระบบจำชื่อไว้ในเครื่องนี้ ครั้งต่อไปไม่ต้องพิมพ์ใหม่</p>
+      </section>
+
+      <!-- 3. ปัญหาที่พบ -->
+      <section class="card">
+        <div class="card-title"><span class="step">3</span>ปัญหาที่พบ <span class="req">*</span></div>
         <select id="problem" class="input" required>
           <option value="">— เลือกปัญหาที่พบ —</option>
         </select>
       </section>
 
-      <!-- 3. วิธีการแก้ไข -->
+      <!-- 4. วิธีการแก้ไข -->
       <section class="card" id="solutionSection">
-        <div class="card-title"><span class="step">3</span>วิธีการแก้ไขปัญหา <span class="req">*</span></div>
+        <div class="card-title"><span class="step">4</span>วิธีการแก้ไขปัญหา <span class="req">*</span></div>
         <label class="label" for="solutionMethod">เลือกวิธีแก้ไข</label>
         <select id="solutionMethod" class="input">
           <option value="">— เลือกวิธีแก้ไข —</option>
         </select>
-        <label class="label" for="solutionDetail">รายละเอียดวิธีแก้ไขปัญหา <span id="detailReq" class="req hidden">*</span></label>
-        <textarea id="solutionDetail" class="input" rows="3" placeholder="เช่น จุดที่วางเหยื่อ จำนวนกรง ปริมาณเจล ฯลฯ"></textarea>
+        <!-- แสดงเฉพาะเมื่อเลือก "อื่นๆ" -->
+        <div id="detailWrap" class="hidden">
+          <label class="label" for="solutionDetail">ระบุวิธีแก้ไขปัญหา <span class="req">*</span></label>
+          <textarea id="solutionDetail" class="input" rows="3" placeholder="อธิบายวิธีแก้ไขที่ใช้"></textarea>
+        </div>
       </section>
 
-      <!-- 4. รูปภาพ -->
+      <!-- 5. รูปภาพ -->
       <section class="card">
-        <div class="card-title"><span class="step">4</span>รูปภาพประกอบ <span class="muted small" id="photoCount"></span></div>
+        <div class="card-title"><span class="step">5</span>รูปภาพประกอบ <span class="muted small" id="photoCount"></span></div>
         <div class="btn-row">
           <label class="btn btn-outline">
             📷 ถ่ายภาพ
@@ -135,12 +146,9 @@
         <div class="photo-grid" id="photoGrid"></div>
       </section>
 
-      <!-- 5. ลายเซ็น -->
+      <!-- 6. ลายเซ็น -->
       <section class="card">
-        <div class="card-title"><span class="step">5</span>ผู้ตรวจและลายเซ็น <span class="req">*</span></div>
-        <label class="label" for="inspectorName">ชื่อพนักงานผู้ตรวจ</label>
-        <input type="text" id="inspectorName" class="input" placeholder="ชื่อ-นามสกุล" autocomplete="name" required>
-        <label class="label">ลายเซ็นพนักงาน</label>
+        <div class="card-title"><span class="step">6</span>ลายเซ็นพนักงาน <span class="req">*</span></div>
         <div class="sig-wrap">
           <canvas id="sigCanvas" class="sig-canvas" aria-label="ช่องเซ็นชื่อ"></canvas>
           <span class="sig-placeholder" id="sigPlaceholder">เซ็นชื่อที่นี่</span>
@@ -150,9 +158,9 @@
         </div>
       </section>
 
-      <!-- 6. หมายเหตุ -->
+      <!-- 7. หมายเหตุ -->
       <section class="card">
-        <div class="card-title"><span class="step">6</span>หมายเหตุเพิ่มเติม</div>
+        <div class="card-title"><span class="step">7</span>หมายเหตุเพิ่มเติม</div>
         <textarea id="remarks" class="input" rows="3" placeholder="ข้อสังเกตอื่นๆ (ถ้ามี)"></textarea>
         <p class="hint">🕒 วันที่และเวลาบันทึกจะถูกบันทึกอัตโนมัติเมื่อกดบันทึก</p>
       </section>
@@ -163,6 +171,6 @@
     </form>
   </main>
 
-  <script type="module" src="js/inspection.js?v=20261202b"></script>
+  <script type="module" src="js/inspection.js?v=20261203a"></script>
 </body>
 </html>

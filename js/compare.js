@@ -1,11 +1,10 @@
-import { NO_PROBLEM } from './config.js?v=20261202b';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261202b';
+import { NO_PROBLEM } from './config.js?v=20261203a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261203a';
 import {
-  initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast,
-} from './utils.js?v=20261202b';
+  initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast, adminGate,
+} from './utils.js?v=20261203a';
 
 initLayout('compare');
-renderAuthChip();
 
 const $ = (id) => document.getElementById(id);
 const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -377,4 +376,5 @@ $('search').addEventListener('input', (e) => {
 
 renderModeTabs();
 renderFields();
-load();
+// ต้องเข้าสู่ระบบ Admin ก่อนจึงจะโหลดข้อมูล
+renderAuthChip().then(() => adminGate(() => load()));

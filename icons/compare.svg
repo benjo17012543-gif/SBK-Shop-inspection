@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#4c1d95"/><stop offset=".55" stop-color="#2e1065"/><stop offset="1" stop-color="#14072e"/>
+    </radialGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ddd6fe"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe" stop-opacity=".95"/><stop offset="1" stop-color="#7dd3fc" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="b1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+    <linearGradient id="b2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+    <linearGradient id="b3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a78bfa" stop-opacity=".35"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="none" stroke="#a78bfa" stroke-opacity=".10" stroke-width="3">
+    <circle cx="512" cy="430" r="250"/><circle cx="512" cy="430" r="340"/><circle cx="512" cy="430" r="430"/>
+  </g>
+  <circle cx="512" cy="430" r="300" fill="url(#glow)"/>
+  <g filter="url(#shadow)">
+    <rect x="384" y="660" width="256" height="36" rx="18" fill="#4c1d95"/>
+    <path d="M430 664h164l-26-58H456z" fill="url(#ac)"/>
+    <rect x="496" y="246" width="32" height="372" rx="16" fill="url(#ac)"/>
+    <rect x="228" y="250" width="568" height="30" rx="15" fill="#ffffff"/>
+    <circle cx="512" cy="236" r="38" fill="url(#ac)" stroke="#ffffff" stroke-width="10"/>
+    <g stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".9">
+      <path d="M262 278L184 486M262 278L340 486"/>
+      <path d="M762 278L684 430M762 278L840 430"/>
+    </g>
+    <rect x="206" y="396" width="32" height="90" rx="9" fill="url(#ac)"/>
+    <rect x="246" y="356" width="32" height="130" rx="9" fill="url(#ac)"/>
+    <rect x="286" y="416" width="32" height="70" rx="9" fill="url(#ac)"/>
+    <rect x="706" y="384" width="32" height="46" rx="9" fill="#cbd5e1"/>
+    <rect x="746" y="400" width="32" height="30" rx="9" fill="#cbd5e1"/>
+    <rect x="786" y="374" width="32" height="56" rx="9" fill="#cbd5e1"/>
+    <path d="M168 486h188a94 58 0 0 1-188 0z" fill="url(#paper)" stroke="#ffffff" stroke-width="6"/>
+    <path d="M668 430h188a94 58 0 0 1-188 0z" fill="url(#paper)" stroke="#ffffff" stroke-width="6"/>
+    <text x="262" y="532" text-anchor="middle" font-family="Inter Display, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="48" fill="#4c1d95">A</text>
+    <text x="762" y="476" text-anchor="middle" font-family="Inter Display, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="48" fill="#64748b">B</text></g>
+  <text x="512" y="900" text-anchor="middle" font-family="Inter Display, Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="132" letter-spacing="22" fill="#ffffff">SBK</text>
+</svg>

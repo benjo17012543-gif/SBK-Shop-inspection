@@ -573,3 +573,4 @@ html { scroll-behavior: smooth; }
 body.minimal > main { padding-top: calc(env(safe-area-inset-top) + 16px); }
 .toast-wrap { top: calc(var(--topbar-h) + env(safe-area-inset-top) + 12px); }
 body.minimal .toast-wrap { top: calc(env(safe-area-inset-top) + 12px); }
+.gate-hidden { display: none !important; }

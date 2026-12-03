@@ -1,12 +1,12 @@
 import {
   STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=20261202b';
-import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=20261202b';
+} from './config.js?v=20261203a';
+import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=20261203a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast, setBusy,
   openModal, openLightbox, confirmDialog, uuid, formatBytes,
-} from './utils.js?v=20261202b';
-import { compressImage } from './image-compress.js?v=20261202b';
+} from './utils.js?v=20261203a';
+import { compressImage } from './image-compress.js?v=20261203a';
 
 initLayout('summary');
 
@@ -373,8 +373,10 @@ function openForm(rec) {
           <select class="input" id="fMethod"><option value="">— เลือก —</option>
             ${SOLUTION_OPTIONS.map((p) => `<option ${rec.solution_method === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
       </div>
-      <label class="label" for="fDetail">รายละเอียดวิธีแก้ไข</label>
-      <textarea class="input" id="fDetail" rows="2">${escapeHtml(rec.solution_detail || '')}</textarea>
+      <div id="fDetailWrap">
+        <label class="label" for="fDetail">ระบุวิธีแก้ไขปัญหา <span class="req" id="fDetailReq">*</span></label>
+        <textarea class="input" id="fDetail" rows="2">${escapeHtml(rec.solution_detail || '')}</textarea>
+      </div>
       <label class="label" for="fRemarks">หมายเหตุ</label>
       <textarea class="input" id="fRemarks" rows="2">${escapeHtml(rec.remarks || '')}</textarea>
       <label class="label" for="fInspector">ผู้ตรวจ <span class="req">*</span></label>
@@ -421,8 +423,13 @@ function openForm(rec) {
     const none = q('#fProblem').value === NO_PROBLEM;
     q('#fMethodWrap').classList.toggle('hidden', none);
     if (none) q('#fMethod').value = '';
+    // รายละเอียด: แสดงเมื่อเลือก "อื่นๆ" (หรือบันทึกเดิมมีรายละเอียดอยู่แล้ว)
+    const other = q('#fMethod').value === OTHER_SOLUTION;
+    q('#fDetailWrap').classList.toggle('hidden', !other && !q('#fDetail').value.trim());
+    q('#fDetailReq').classList.toggle('hidden', !other);
   };
   q('#fProblem').addEventListener('change', sync);
+  q('#fMethod').addEventListener('change', sync);
   sync();
 
   // ----- รูป -----

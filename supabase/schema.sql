@@ -37,10 +37,8 @@ create table if not exists shop_inspection.inspections (
   store_id         uuid not null references shop_inspection.stores (id) on delete restrict,
   store_code       text not null,          -- snapshot ณ เวลาที่ตรวจ
   store_name       text not null,          -- snapshot ณ เวลาที่ตรวจ
-  problem          text not null
-                   check (problem in ('หนู', 'แมลงสาบ', 'หนู-แมลงสาบ', 'ไม่พบปัญหา')),
-  solution_method  text
-                   check (solution_method in ('หยอดเจล', 'วางกรงดักหนู', 'วางถาดกาวดักหนู', 'โยนยาเบื่อหนู', 'อื่นๆ')),
+  problem          text not null check (length(trim(problem)) > 0),   -- ตัวเลือกกำหนดใน js/config.js
+  solution_method  text,                                               -- ตัวเลือกกำหนดใน js/config.js
   solution_detail  text,
   image_urls       text[] not null default '{}',
   signature_url    text,

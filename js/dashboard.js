@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261202b';
-import { sb, renderAuthChip } from './supabase-client.js?v=20261202b';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=20261203a';
+import { sb, renderAuthChip } from './supabase-client.js?v=20261203a';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
-  openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=20261202b';
+  openLightbox, confirmDialog, initSortToggle, floorsInOrder, adminGate,
+} from './utils.js?v=20261203a';
 
 initLayout('dashboard');
 
@@ -17,6 +17,10 @@ const PROBLEM_COLORS = {
   'หนู-แมลงสาบ': '#00b894',  // aqua
   'ไม่พบปัญหา': '#cbd5e1',   // neutral
 };
+/** สีของประเภทปัญหาที่เพิ่มใหม่ใน config.js (เรียงตามลำดับ ไม่ซ้ำสีเดิม) */
+const EXTRA_COLORS = ['#f2a600', '#ee7fac', '#6a4ce2', '#008a17', '#ec4647'];
+const problemColor = (p) => PROBLEM_COLORS[p]
+  || EXTRA_COLORS[Math.max(0, PROBLEM_OPTIONS.filter((x) => !PROBLEM_COLORS[x]).indexOf(p)) % EXTRA_COLORS.length];
 const CURRENT_COLOR = '#0f766e';
 const PREVIOUS_COLOR = '#94a3b8';
 
@@ -406,7 +410,7 @@ function renderCharts(cur, prev) {
     data: {
       labels: buckets.map((b) => b.label),
       datasets: series.map((s) => ({
-        label: s.p, data: s.data, backgroundColor: PROBLEM_COLORS[s.p],
+        label: s.p, data: s.data, backgroundColor: problemColor(s.p),
         borderColor: '#ffffff', borderWidth: { top: 2 }, ...barStyle,
       })),
     },
@@ -518,7 +522,7 @@ function renderRanking(cur) {
   tabs.innerHTML = RANK_CATS.map((c) => {
     const n = rankingFor(cur, c).found;
     return `<button type="button" role="tab" class="seg-tab ${c === state.rankCat ? 'active' : ''}" data-cat="${c}"
-      aria-selected="${c === state.rankCat}"><span class="rank-dot" style="background:${PROBLEM_COLORS[c]}"></span>${c} <span class="count">${n}</span></button>`;
+      aria-selected="${c === state.rankCat}"><span class="rank-dot" style="background:${problemColor(c)}"></span>${c} <span class="count">${n}</span></button>`;
   }).join('');
   tabs.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => {
     state.rankCat = b.dataset.cat; renderRanking(state.cur || empty());
@@ -532,7 +536,7 @@ function renderRanking(cur) {
       <span class="rank-no ${i < 3 ? `top${i + 1}` : ''}">${i + 1}</span>
       <span class="rank-main">
         <span class="rank-name"><span class="store-code">${escapeHtml(x.store.store_code)}</span> ${escapeHtml(x.store.store_name)}</span>
-        <span class="rank-bar"><span style="width:${(x.count / max) * 100}%;background:${PROBLEM_COLORS[cat]}"></span></span>
+        <span class="rank-bar"><span style="width:${(x.count / max) * 100}%;background:${problemColor(cat)}"></span></span>
       </span>
       <span class="rank-val"><b>${x.count}</b> ครั้ง<small>จากตรวจ ${x.total} · ชั้น ${getFloor(x.store.store_code)}</small></span>
     </button></li>`;
@@ -961,6 +965,7 @@ function renderTeaser(cur) {
   else toast('โหลดไลบรารีกราฟไม่สำเร็จ', 'warn');
   renderModeTabs();
   renderFields();
-  state.admin = !!(await renderAuthChip());
-  load();
+  await renderAuthChip();
+  // ต้องเข้าสู่ระบบ Admin ก่อนจึงจะโหลดข้อมูล
+  adminGate(() => { state.admin = true; load(); });
 })();

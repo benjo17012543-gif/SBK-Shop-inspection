@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=20261202b';
-import { isConfigured, checkSchema } from './supabase-client.js?v=20261202b';
+import { FLOORS, PAGE_SIZE } from './config.js?v=20261203a';
+import { sb, isConfigured, checkSchema, getSession, signIn, renderAuthChip } from './supabase-client.js?v=20261203a';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -226,6 +226,57 @@ export function confirmDialog(message, okText = 'ยืนยัน', danger = t
 /* ---------------- Layout (แถบนำทาง) ---------------- */
 
 /** เมนูบนแถบด้านบน (มือถือ: แถบด้านล่าง) ของหน้า Admin */
+/**
+ * ประตูล็อกอิน Admin: ซ่อนเนื้อหาของหน้า (ยกเว้นหัวข้อ) จนกว่าจะเข้าสู่ระบบ
+ * แล้วจึงเรียก onReady(session) — ใช้กับหน้าที่แสดงข้อมูลสรุป (Dashboard, เปรียบเทียบร้านค้า)
+ */
+export async function adminGate(onReady) {
+  const main = document.querySelector('main');
+  const content = [...main.children].filter((el) => !el.classList.contains('page-head'));
+  const card = document.createElement('section');
+  card.className = 'card login-card';
+  card.innerHTML = `
+    <div class="card-title">🔐 เข้าสู่ระบบ Admin เพื่อดูข้อมูล</div>
+    <form id="gateForm">
+      <label class="label" for="gateEmail">อีเมล</label>
+      <input type="email" id="gateEmail" class="input" autocomplete="username" required>
+      <label class="label" for="gatePassword">รหัสผ่าน</label>
+      <input type="password" id="gatePassword" class="input" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary btn-block mt" id="gateBtn">เข้าสู่ระบบ</button>
+    </form>
+    <p class="hint">ข้อมูลสรุปผลดูได้เฉพาะผู้ดูแลระบบ</p>`;
+  const head = main.querySelector('.page-head');
+  if (head) head.after(card); else main.prepend(card);
+  const show = (authed) => {
+    card.classList.toggle('gate-hidden', authed);
+    content.forEach((el) => el.classList.toggle('gate-hidden', !authed));
+  };
+
+  const session = sb ? await getSession() : null;
+  if (session) { show(true); onReady(session); return; }
+  show(false);
+  if (!sb) { card.querySelector('form').innerHTML = '<div class="empty">ยังไม่ได้เชื่อมต่อฐานข้อมูล</div>'; return; }
+
+  card.querySelector('#gateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = card.querySelector('#gateBtn');
+    setBusy(btn, true, 'กำลังเข้าสู่ระบบ...');
+    try {
+      const s = await signIn(card.querySelector('#gateEmail').value.trim(), card.querySelector('#gatePassword').value);
+      card.querySelector('#gatePassword').value = '';
+      toast('เข้าสู่ระบบสำเร็จ', 'success');
+      await renderAuthChip();
+      show(true);
+      onReady(s);
+    } catch (err) {
+      toast(err.message === 'Invalid login credentials' ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : err.message, 'error');
+    } finally {
+      setBusy(btn, false);
+    }
+  });
+  setTimeout(() => card.querySelector('#gateEmail')?.focus(), 50);
+}
+
 const NAV = [
   { key: 'dashboard', href: 'dashboard.html', icon: '📊', label: 'Dashboard' },
   { key: 'compare', href: 'compare.html', icon: '⚖️', label: 'เปรียบเทียบร้านค้า' },

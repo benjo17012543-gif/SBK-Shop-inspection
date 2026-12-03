@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>สร้างไอคอนหน้าใหม่ | SBK Shop inspection</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="dashboard-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261203a">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    body { padding-bottom: 32px; }
+    .gen-head { background: var(--primary); color: #fff; padding: 14px 16px; }
+    .gen-head .inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .gen-head a { color: #fff; }
+    .gen-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) { .gen-grid { grid-template-columns: 1.2fr 1fr; align-items: start; } .gen-preview { position: sticky; top: 16px; } }
+    .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+    .pick button { font: inherit; border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .78rem; color: var(--text); }
+    .pick button img { width: 72px; height: 72px; border-radius: 16px; display: block; }
+    .pick button[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,148,136,.2); }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatches button { font: inherit; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; border: 2px solid var(--border); background: #fff; cursor: pointer; font-size: .85rem; }
+    .swatches button span { width: 26px; height: 26px; border-radius: 50%; }
+    .swatches button[aria-pressed="true"] { border-color: var(--primary); }
+    .home-mock { border-radius: var(--radius); padding: 28px 16px; display: flex; justify-content: center; gap: 36px;
+      background: linear-gradient(135deg, #8a6a4c, #d9c7ae 55%, #efe6d8); }
+    .home-mock figure { margin: 0; text-align: center; width: 120px; }
+    .home-mock img { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+    .home-mock figcaption { color: #fff; font-size: .95rem; margin-top: 8px; text-shadow: 0 1px 3px rgba(0,0,0,.5);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .big-icon { width: 100%; max-width: 260px; border-radius: 56px; display: block; margin: 0 auto 14px; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+    pre.snippet { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: 8px 0 0; }
+    .steps { margin: 0; padding-left: 20px; }
+    .steps li { margin-bottom: 6px; }
+    .warn-text { color: #b45309; font-size: .82rem; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <header class="gen-head">
+    <div class="inner">
+      <span class="brand-logo" aria-hidden="true">🎨</span>
+      <div><strong>สร้างไอคอนสำหรับหน้าใหม่</strong><br><small>ได้ไอคอนสไตล์เดียวกับ SBK ตรวจร้าน / SBK Dashboard</small></div>
+      <a href="../dashboard.html" style="margin-left:auto">← กลับ Dashboard</a>
+    </div>
+  </header>
+
+  <main class="container container-wide">
+    <div class="gen-grid">
+      <section>
+        <div class="card">
+          <div class="card-title"><span class="step">1</span>ข้อมูลหน้า</div>
+          <label class="label" for="shortName">ชื่อบนหน้าโฮม (สั้นๆ ไม่เกิน ~12 ตัวอักษร)</label>
+          <input id="shortName" class="input" value="SBK รายงาน" maxlength="20">
+          <div class="warn-text" id="nameWarn"></div>
+          <label class="label" for="fullName">ชื่อเต็ม (Android แสดงตอนติดตั้ง)</label>
+          <input id="fullName" class="input" value="SBK Shop inspection – รายงาน">
+          <div class="form-grid">
+            <label class="field"><span class="label">ไฟล์ของหน้า</span>
+              <input id="pageFile" class="input" value="report.html" placeholder="เช่น report.html"></label>
+            <label class="field"><span class="label">รหัสไฟล์ไอคอน (อังกฤษ)</span>
+              <input id="iconKey" class="input" value="report" pattern="[a-z0-9-]+"></label>
+          </div>
+          <label class="label" for="iconLabel">ตัวอักษรบนไอคอน (ไม่เกิน 8 ตัว เว้นว่างได้)</label>
+          <input id="iconLabel" class="input" value="SBK" maxlength="8">
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="step">2</span>เลือกรูปสัญลักษณ์ให้ตรงหัวข้อ</div>
+          <div class="pick" id="symbolPick"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="step">3</span>เลือกสีพื้นหลัง</div>
+          <div class="swatches" id="themePick"></div>
+          <p class="hint">ควรใช้สีที่ต่างจากไอคอนอื่นบนหน้าโฮม จะได้แยกออกง่าย</p>
+        </div>
+      </section>
+
+      <section class="gen-preview">
+        <div class="card">
+          <div class="card-title"><span class="step">4</span>ตัวอย่าง</div>
+          <img class="big-icon" id="bigIcon" alt="ตัวอย่างไอคอน">
+          <div class="home-mock">
+            <figure><img src="inspect-180.png" alt=""><figcaption>SBK ตรวจร้าน</figcaption></figure>
+            <figure><img id="mockIcon" alt=""><figcaption id="mockName">—</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="step">5</span>ดาวน์โหลดและติดตั้ง</div>
+          <button type="button" class="btn btn-primary btn-block" id="downloadBtn">⬇️ ดาวน์โหลดชุดไอคอน (.zip)</button>
+          <ol class="steps mt">
+            <li>แตกไฟล์ zip → อัปโหลด <b>โฟลเดอร์ icons/</b> และไฟล์ <code id="manifestName">manifest-report.webmanifest</code> ขึ้น GitHub (ที่เดียวกับไฟล์ html)</li>
+            <li>เปิดไฟล์หน้า <code id="pageName">report.html</code> แล้ววางโค้ดด้านล่างไว้ใน <code>&lt;head&gt;</code> (แทนบรรทัด <code>&lt;meta name="theme-color"…&gt;</code> เดิม)</li>
+            <li>เปิดหน้านั้นบนมือถือ → เพิ่มไปยังหน้าจอโฮม (ถ้าเคยปักไว้ ให้ลบไอคอนเก่าก่อน)</li>
+          </ol>
+          <div class="btn-row end"><button type="button" class="btn btn-ghost btn-sm" id="copyBtn">📋 คัดลอกโค้ด</button></div>
+          <pre class="snippet" id="snippet"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { THEMES, SYMBOLS, buildIconSVG, svgToPng, ICON_SIZES, buildManifest, buildHeadSnippet } from './icon-kit.js?v=20261203a';
+
+    const $ = (id) => document.getElementById(id);
+    const state = { symbol: 'clipboard', theme: 'slate' };
+    const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    const cfg = () => {
+      const page = $('pageFile').value.trim() || 'page.html';
+      const key = ($('iconKey').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || 'page');
+      return { page, key, shortName: $('shortName').value.trim() || 'SBK', name: $('fullName').value.trim() || $('shortName').value.trim(),
+        label: $('iconLabel').value, symbol: state.symbol, theme: state.theme };
+    };
+
+    function renderPickers() {
+      $('symbolPick').innerHTML = Object.entries(SYMBOLS).map(([k, s]) => `<button type="button" data-sym="${k}" aria-pressed="${k === state.symbol}">
+        <img src="${svgUrl(buildIconSVG({ symbol: k, theme: state.theme, label: '' }))}" alt=""><span>${s.label}</span></button>`).join('');
+      $('symbolPick').querySelectorAll('[data-sym]').forEach((b) => b.addEventListener('click', () => { state.symbol = b.dataset.sym; renderPickers(); update(); }));
+      $('themePick').innerHTML = Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${k === state.theme}">
+        <span style="background:radial-gradient(circle at 50% 40%, ${t.bg[0]}, ${t.bg[2]})"></span>${t.label}</button>`).join('');
+      $('themePick').querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => { state.theme = b.dataset.theme; renderPickers(); update(); }));
+    }
+
+    function update() {
+      const c = cfg();
+      const url = svgUrl(buildIconSVG(c));
+      $('bigIcon').src = url; $('mockIcon').src = url;
+      $('mockName').textContent = c.shortName;
+      $('nameWarn').textContent = c.shortName.length > 12 ? '⚠️ ชื่อยาว อาจถูกตัดเป็น "..." บนหน้าโฮม' : '';
+      $('manifestName').textContent = `manifest-${c.key}.webmanifest`;
+      $('pageName').textContent = c.page;
+      $('snippet').textContent = buildHeadSnippet(c);
+    }
+
+    // ไฟล์หน้า → รหัสไฟล์ไอคอนอัตโนมัติ
+    $('pageFile').addEventListener('input', () => { $('iconKey').value = $('pageFile').value.replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-'); update(); });
+    ['shortName', 'fullName', 'iconKey', 'iconLabel'].forEach((id) => $(id).addEventListener('input', update));
+
+    $('copyBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('snippet').textContent); $('copyBtn').textContent = '✓ คัดลอกแล้ว'; }
+      catch { $('copyBtn').textContent = 'คัดลอกไม่ได้ — เลือกข้อความเอง'; }
+      setTimeout(() => { $('copyBtn').textContent = '📋 คัดลอกโค้ด'; }, 2000);
+    });
+
+    $('downloadBtn').addEventListener('click', async () => {
+      const btn = $('downloadBtn'); const c = cfg();
+      if (!window.JSZip) { alert('ไลบรารีสร้าง zip ยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง'); return; }
+      btn.disabled = true; btn.textContent = 'กำลังสร้างไฟล์...';
+      try {
+        const zip = new JSZip();
+        const svg = buildIconSVG(c);
+        for (const s of ICON_SIZES) {
+          const png = await svgToPng(svg, s.size);
+          zip.file(s.file(c.key), png.split(',')[1], { base64: true });
+        }
+        zip.file(`icons/${c.key}.svg`, svg);
+        zip.file(`manifest-${c.key}.webmanifest`, buildManifest(c));
+        zip.file('how-to-install.txt', `ไอคอนสำหรับหน้า ${c.page} (ชื่อบนหน้าโฮม: ${c.shortName})\n\n1) อัปโหลดโฟลเดอร์ icons/ และไฟล์ manifest-${c.key}.webmanifest ขึ้น GitHub (โฟลเดอร์เดียวกับไฟล์ html)\n2) วางโค้ดนี้ใน <head> ของ ${c.page} แทนบรรทัด <meta name="theme-color" ...> เดิม:\n\n${buildHeadSnippet(c)}\n\n3) เปิดหน้าบนมือถือแล้วเพิ่มไปยังหน้าจอโฮม (ลบไอคอนเก่าก่อนถ้าเคยปักไว้)\n`);
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = `icon-${c.key}.zip`;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      } catch (e) {
+        alert(`สร้างไฟล์ไม่สำเร็จ: ${e.message}`);
+      } finally {
+        btn.disabled = false; btn.textContent = '⬇️ ดาวน์โหลดชุดไอคอน (.zip)';
+      }
+    });
+
+    renderPickers();
+    update();
+  </script>
+</body>
+</html>
